@@ -55,6 +55,7 @@ r,s=run();ix,B,c=check();ok('split keeps everything',c and s['runs'][0]['new']==
 a=h();mode['m']='down';r,s=run();ok('site down keeps books',r.returncode==1 and s['state']=='net' and h()==a and s['n']==len(B))
 mode['m']='short';r,s=run();ok('missing pages noticed',r.returncode==1 and s['state']=='data' and h()==a);mode['m']='ok'
 r,s=run();ok('recovers',r.returncode==0 and s['state']=='ok')
+if len(sys.argv)>1:shutil.copytree(O,sys.argv[1],dirs_exist_ok=True)
 shutil.rmtree(O);r,s=run(NLK_MINUTES='0');ok('time budget stops cleanly',r.returncode==0 and not s['done'])
 r,s=run();ok('continues later',len(s['done'])>=7)
 shutil.rmtree(T);print(fail,'failed');sys.exit(fail>0)

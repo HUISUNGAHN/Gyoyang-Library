@@ -48,3 +48,14 @@ GitHub 주소에서는 기록이 지금 쓰는 브라우저에만 저장되고, 
   - 모차르트 클라리넷 협주곡 2악장: Al Goldstein Collection, Pandora Music (CC BY-SA 2.0)
   - 달빛: 라우런스 후드하르트 (퍼블릭 도메인)
 - 곡마다 원본 녹음과 라이선스 링크는 앱의 음악 화면에 있습니다.
+
+## 새 책 봇
+
+`bot/bot.py`가 날마다 한국 시간 새벽 3시 23분쯤 GitHub Actions에서 돌며, 국립중앙도서관 ISBN 서지정보에서 새로 나온 종이책을 받아 `new/`에 쌓습니다. 인공지능은 쓰지 않습니다.
+
+1. [국립중앙도서관 Open API](https://www.nl.go.kr/NL/contents/N31101010000.do)에서 회원 가입 뒤 인증키를 신청합니다. 담당자가 승인하면 쓸 수 있습니다.
+2. [저장소 Secrets](https://github.com/HUISUNGAHN/Gyoyang-s-Seat/settings/secrets/actions/new)에 이름 `NLK_KEY`로 인증키를 넣습니다. 코드나 문서에는 적지 않습니다.
+3. [새 책 봇](https://github.com/HUISUNGAHN/Gyoyang-s-Seat/actions/workflows/book-bot.yml)에서 Run workflow를 누르거나 다음 새벽을 기다립니다. 처음에는 2021년 1월 책부터 채우며, 한 번에 끝나지 않으면 다음 날 이어서 받습니다.
+
+- 날마다 최근 두 달, 월요일에는 최근 13개월을 다시 받습니다. 전자책, 오디오북, 아직 나오지 않은 책은 뺍니다.
+- `new/status.json`에 마지막으로 일한 때와 결과가 남습니다. 시험: `python3 bot/test_bot.py`
