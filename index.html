@@ -31,11 +31,11 @@ a{color:var(--link)}.mut{color:var(--mut)}small{font-size:14px}.row{display:flex
 #top nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;flex:none}#top nav{display:flex}#top nav a{color:#fff;text-decoration:none;padding:9px 12px;border-radius:6px;min-height:44px;display:flex;align-items:center;gap:6px}
 #top nav a[aria-current]{background:#fff;color:#a51b33;font-weight:700}
 #mp{background:var(--yel);color:var(--dark);padding-inline:12px}
-@media(max-width:560px){#top nav{order:3;width:100%}#top nav a{flex:1;flex-direction:column;gap:2px;padding:6px 2px;font-size:14px;line-height:1.3}}
+@media(max-width:560px){#top nav{order:3;width:100%}#top nav a{flex:1;flex-direction:column;gap:2px;padding:6px 1px;font-size:13px;line-height:1.3;white-space:nowrap}}
 #note{background:var(--yel);color:var(--dark);padding:10px 0}
 </style>
 <header id="top"><div class="wrap"><b>교양이의 서재</b>
-<nav aria-label="주 메뉴"><a href="#plaza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg>광장</a><a href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z"/></svg>내 서재</a><a href="#classic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>음악</a><a href="#diary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M9 16l2 2 4-4"/></svg>나의 기록</a></nav>
+<nav aria-label="주 메뉴"><a href="#plaza"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-6h4v6"/></svg>광장</a><a href="#library"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z"/></svg>내 서재</a><a href="#classic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>음악</a><a href="#diary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v15H4zM4 10h16M8 3v5M16 3v5M9 16l2 2 4-4"/></svg>나의 기록</a><a href="#portfolio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>포트폴리오</a></nav>
 <button id="mp" data-act="play" hidden>음악 멈춤</button>
 <claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></div></header>
 <div id="note" role="status" hidden><div class="wrap"></div></div>
@@ -74,6 +74,7 @@ a{color:var(--link)}.mut{color:var(--mut)}small{font-size:14px}.row{display:flex
 .bot{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}.bot dt{color:var(--mut,inherit);opacity:.75}.bot dd{margin:0}.botl{display:grid;gap:12px;max-height:46vh;overflow:auto}.botl .row{flex-wrap:nowrap;align-items:center}.botl button{flex:none}
 #s-end .finw{display:none}#s-end:has([name=st][value=read]:checked) .finw{display:grid}
 .pubx{display:grid;gap:10px;padding:16px;background:var(--pink);border-radius:8px;justify-items:start}.pubx ol{margin:0;padding-left:22px;display:grid;gap:4px}.pubx p:empty{display:none}
+.pfh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:20px 14px}.pfh h1{font-size:clamp(26px,4vw,36px)}#pfb iframe{display:block;width:100%;height:100%;border:0;border-top:1px solid var(--line)}
 .empty{padding:28px;background:var(--pink);border-radius:8px;display:grid;gap:12px;justify-items:start;margin-top:16px}
 </style>
 <section id="plaza">
@@ -203,6 +204,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}.stage
  <div class="wrap" id="npage" hidden></div>
  <input type="file" id="nimg" multiple hidden>
 </section>
+
+<section id="portfolio" hidden><div class="wrap pfh"><h1>포트폴리오</h1><a class="btn" id="pfx" target="_blank" rel="noopener">따로 열기</a></div><div id="pfb"></div></section>
 </main>
 
 <style>
@@ -684,8 +687,15 @@ async function openLink(s){history.replaceState(null,'','#plaza');
 
 /* ---------- 이동과 클릭 ---------- */
 function resetPlaza(){clearTimeout(rt);R=null;pk='all';cat='';pn=30;$('pq').value='';for(const b of $('pseg').querySelectorAll('[data-act=pk]'))b.setAttribute('aria-pressed',b.dataset.a==='all');$('street').scrollLeft=0;requestAnimationFrame(()=>scrollTo(0,0))}
-function go(v){if(v==='plaza'&&view!=='plaza')resetPlaza();view=v;if(v!=='diary')Diary.leave();for(const s of['plaza','library','classic','diary'])$(s).hidden=s!==v;document.querySelectorAll('#top nav a').forEach(a=>{const on=a.hash==='#'+v&&!(v==='library'&&guest);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});draw();if(v==='classic')paint()}
-function route(){const h=location.hash.slice(1);if(LOCAL&&h.startsWith('s='))openLink(h.slice(2));const[t,sub]=h.split('-'),v=['plaza','library','classic','diary'].includes(t)?t:'plaza';if(guest){guest.off?.();guest=null}go(v);if(v==='diary')Diary.route(sub)}
+/* 한 번 연 포트폴리오는 다른 메뉴에 다녀와도 쓰던 그대로 둔다 */
+const PF='https://claude.ai/artifact/FGt2hLooBvsGWJr2woWNsY';let pfOn=false;$('pfx').href=LOCAL?'portfolio/':PF;
+/* 앱의 아래 메뉴가 늘 보이도록 남은 화면 높이에 맞춘다 */
+const fitPf=()=>{if(view==='portfolio')$('pfb').style.height=Math.max(480,innerHeight-$('pfb').getBoundingClientRect().top-scrollY)+'px'};addEventListener('resize',fitPf);
+async function openPf(){scrollTo(0,0);fitPf();if(pfOn)return;pfOn=true;const box=$('pfb');if(LOCAL){const f=document.createElement('iframe');f.title='포트폴리오';f.src='portfolio/?in=library';f.allow='fullscreen';box.replaceChildren(f);return}
+ box.innerHTML=`<div class="wrap"><p>포트폴리오를 여기에 띄우지 못하면 <a href="${PF}" target="_blank" rel="noopener">따로 열어</a> 주세요. 기록은 같아요.</p></div>`;const e=await window.claude?.use?.('embed').catch(()=>null);
+ try{await e?.render?.(box,{server:'Artifacts',tool:'render_artifact',input:{slug:PF,input:{in:'library'}}})}catch{pfOn=false}}
+function go(v){if(v==='plaza'&&view!=='plaza')resetPlaza();view=v;if(v!=='diary')Diary.leave();for(const s of['plaza','library','classic','diary','portfolio'])$(s).hidden=s!==v;document.querySelectorAll('#top nav a').forEach(a=>{const on=a.hash==='#'+v&&!(v==='library'&&guest);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});draw();if(v==='classic')paint();if(v==='portfolio')openPf()}
+function route(){const h=location.hash.slice(1);if(LOCAL&&h.startsWith('s='))openLink(h.slice(2));const[t,sub]=h.split('-'),v=['plaza','library','classic','diary','portfolio'].includes(t)?t:'plaza';if(guest){guest.off?.();guest=null}go(v);if(v==='diary')Diary.route(sub)}
 $('botb').hidden=!LOCAL;
 addEventListener('hashchange',route);
 document.querySelector('#top nav').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&(a.hash===location.hash||a.hash==='#diary'&&location.hash.startsWith('#diary-')&&(history.pushState(null,'','#diary'),true))){e.preventDefault();route()}});
