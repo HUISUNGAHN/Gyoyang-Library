@@ -1,0 +1,37 @@
+# 서재 봇: 앱에서 보낸 '서재 공개', '서재 비공개' 이슈를 받아 shelves/ 를 고친다
+name: 서재 봇
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  shelf:
+    if: startsWith(github.event.issue.title, '서재 공개') || startsWith(github.event.issue.title, '서재 비공개')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: |
+            bot
+            shelves
+      - name: 서재 담기
+        run: |
+          git config user.name '서재 봇'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for n in 1 2 3 4 5; do
+            git fetch -q --depth=1 origin main && git reset -q --hard origin/main
+            python3 -I bot/shelf.py apply
+            if [ -d shelves ]; then git add -A shelves; fi
+            git diff --cached --quiet && exit 0
+            git commit -qm '서재 봇: 광장의 서재 바꾸기'
+            git push -q origin HEAD:main && exit 0
+            sleep $((n * 3))
+          done
+          exit 1
+      - name: 답하고 닫기
+        run: python3 -I bot/shelf.py reply
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
