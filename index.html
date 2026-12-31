@@ -205,7 +205,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}.stage
  <input type="file" id="nimg" multiple hidden>
 </section>
 
-<section id="portfolio" hidden><div class="wrap pfh"><h1>포트폴리오</h1><a class="btn" id="pfx" target="_blank" rel="noopener">따로 열기</a></div><div id="pfb"></div></section>
+<section id="portfolio" hidden><div class="wrap pfh"><h1>포트폴리오</h1></div><div id="pfb"></div></section>
 </main>
 
 <style>
@@ -688,12 +688,13 @@ async function openLink(s){history.replaceState(null,'','#plaza');
 /* ---------- 이동과 클릭 ---------- */
 function resetPlaza(){clearTimeout(rt);R=null;pk='all';cat='';pn=30;$('pq').value='';for(const b of $('pseg').querySelectorAll('[data-act=pk]'))b.setAttribute('aria-pressed',b.dataset.a==='all');$('street').scrollLeft=0;requestAnimationFrame(()=>scrollTo(0,0))}
 /* 한 번 연 포트폴리오는 다른 메뉴에 다녀와도 쓰던 그대로 둔다 */
-const PF='https://claude.ai/artifact/FGt2hLooBvsGWJr2woWNsY';let pfOn=false;$('pfx').href=LOCAL?'portfolio/':PF;
+const PF='https://claude.ai/artifact/FGt2hLooBvsGWJr2woWNsY';let pfOn=false;
 /* 앱의 아래 메뉴가 늘 보이도록 남은 화면 높이에 맞춘다 */
 const fitPf=()=>{if(view==='portfolio')$('pfb').style.height=Math.max(480,innerHeight-$('pfb').getBoundingClientRect().top-scrollY)+'px'};addEventListener('resize',fitPf);
 async function openPf(){scrollTo(0,0);fitPf();if(pfOn)return;pfOn=true;const box=$('pfb');if(LOCAL){const f=document.createElement('iframe');f.title='포트폴리오';f.src='portfolio/?in=library';f.allow='fullscreen';box.replaceChildren(f);return}
- box.innerHTML=`<div class="wrap"><p>포트폴리오를 여기에 띄우지 못하면 <a href="${PF}" target="_blank" rel="noopener">따로 열어</a> 주세요. 기록은 같아요.</p></div>`;const e=await window.claude?.use?.('embed').catch(()=>null);
- try{await e?.render?.(box,{server:'Artifacts',tool:'render_artifact',input:{slug:PF,input:{in:'library'}}})}catch{pfOn=false}}
+ box.innerHTML='<div class="wrap"><p>포트폴리오를 여는 중이에요.</p></div>';
+ try{const e=await window.claude.use('embed');await e.render(box,{server:'Artifacts',tool:'render_artifact',input:{slug:PF,input:{in:'library'}}})}
+ catch{pfOn=false;box.innerHTML=`<div class="wrap"><p>여기에 띄우지 못했어요. <a href="${PF}" target="_blank" rel="noopener">포트폴리오 열기</a></p></div>`}}
 function go(v){if(v==='plaza'&&view!=='plaza')resetPlaza();view=v;if(v!=='diary')Diary.leave();for(const s of['plaza','library','classic','diary','portfolio'])$(s).hidden=s!==v;document.querySelectorAll('#top nav a').forEach(a=>{const on=a.hash==='#'+v&&!(v==='library'&&guest);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});draw();if(v==='classic')paint();if(v==='portfolio')openPf()}
 function route(){const h=location.hash.slice(1);if(LOCAL&&h.startsWith('s='))openLink(h.slice(2));const[t,sub]=h.split('-'),v=['plaza','library','classic','diary','portfolio'].includes(t)?t:'plaza';if(guest){guest.off?.();guest=null}go(v);if(v==='diary')Diary.route(sub)}
 $('botb').hidden=!LOCAL;
