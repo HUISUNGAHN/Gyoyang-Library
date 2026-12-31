@@ -72,6 +72,7 @@ a{color:var(--link)}.mut{color:var(--mut)}small{font-size:14px}.row{display:flex
 .local .cloud{display:none}
 .hits{gap:0 28px}
 .bot{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}.bot dt{color:var(--mut,inherit);opacity:.75}.bot dd{margin:0}.botl{display:grid;gap:12px;max-height:46vh;overflow:auto}.botl .row{flex-wrap:nowrap;align-items:center}.botl button{flex:none}
+#s-end .finw{display:none}#s-end:has([name=st][value=read]:checked) .finw{display:grid}
 .empty{padding:28px;background:var(--pink);border-radius:8px;display:grid;gap:12px;justify-items:start;margin-top:16px}
 </style>
 <section id="plaza">
@@ -102,7 +103,7 @@ a{color:var(--link)}.mut{color:var(--mut)}small{font-size:14px}.row{display:flex
  <div class="picks"><div class="wrap"><h2>선정 책</h2><div class="five" id="five"></div></div><div class="plank"></div></div>
  <div class="wrap body">
   <div class="seg" id="ltab" role="tablist" style="margin:0"><button role="tab" data-act="tab" data-a="books">책</button><button role="tab" data-act="tab" data-a="reports">독후감</button><button role="tab" data-act="tab" data-a="reviews">서평</button><button role="tab" data-act="tab" data-a="quotes">명언</button></div>
-  <div class="bar"><input id="lq" type="search" aria-label="서재 안에서 찾기" placeholder="서재 안에서 찾기" autocomplete="off"><select id="lsort" aria-label="정렬"><option value="new">최근 등록순</option><option value="title">제목순</option><option value="author">저자순</option></select><button id="ladd" class="pri" data-act="ladd">책 올리기</button></div>
+  <div class="bar"><input id="lq" type="search" aria-label="서재 안에서 찾기" placeholder="서재 안에서 찾기" autocomplete="off"><select id="lsort" aria-label="정렬"><option value="new">최근 날짜순</option><option value="title">제목순</option><option value="author">저자순</option></select><button id="ladd" class="pri" data-act="ladd">책 올리기</button></div>
   <div class="seg" id="lst"></div>
   <div id="lres"></div>
  </div>
@@ -362,6 +363,10 @@ function visit(id,bid){if(id===uid){guest=null;location.hash='library';go('libra
  guest?.off?.();guest={id,name:s.name,intro:s.intro,books:new Map(),load:true};const g=guest;stf='all';tab='books';$('lq').value='';go('library');scrollTo(0,0);
  let want=bid;g.off=db.doc('shelves/'+id).collection('books').onSnapshot(x=>{if(guest!==g)return;g.load=false;g.books=new Map(x.docs.map(d=>[d.id,d.data()]));draw();if(want&&g.books.has(want)){openBook(want);want=null}},()=>{g.load=false;draw();toast('서재를 불러오지 못했어요.')})}
 
+/* ---------- 날짜: 책은 완료한 날, 글은 쓴 날(d), 없으면 올린 날(at) ---------- */
+const isoD=v=>{const s=String(v??'');return/^\d{4}-\d\d-\d\d$/.test(s)&&!isNaN(new Date(s))?s:''},isoAt=t=>{const d=new Date(t);return isNaN(d)?'1970-01-01':`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const wday=x=>isoD(x.d)?{d:x.d,l:'쓴 날',own:true}:{d:isoAt(x.at),l:'올린 날'},bday=b=>b.status==='read'&&isoD(b.finished)?{d:b.finished,l:'완료한 날',own:true}:{d:isoAt(b.at),l:'올린 날'};
+const dt=w=>`${w.l} ${w.d.split('-').map(Number).join('. ')}.`,dIn=x=>`<label class="f">쓴 날짜<input type="date" id="f-d" value="${x.id?isoD(x.d)||isoAt(x.at):isoAt(Date.now())}"></label>`;
 /* ---------- 서재 ---------- */
 function drawLib(){
  const all=list(),p=guest||prof,v=norm($('lq').value);
@@ -375,10 +380,10 @@ function drawLib(){
  let h='';
  if(mine()&&!db||mine()&&!ready||guest?.load)h=`<div class="empty"><h2>${dead?'서재를 열지 못했어요':'서재를 불러오는 중이에요'}</h2>${dead?`<p>${esc(dead)}</p>`:''}</div>`;
  else if(tab==='books'){
-  const s=$('lsort').value,r=all.filter(b=>(stf==='all'||(stf==='pick'?b.pick:b.status===stf))&&(!v||norm(b.title+b.author+(b.isbn||'')).includes(v))).sort((a,b)=>s==='new'?b.at-a.at:String(a[s]).localeCompare(String(b[s]),'ko'));
-  h=r.length?`<div class="grid">${r.map(b=>`<button data-act="open" data-a="${esc(b.id)}">${cover(b)}<small>${b.pick?'선정 · ':''}${ST[b.status]||''}</small></button>`).join('')}</div>`:`<div class="empty"><h2>${all.length?'여기에 맞는 책이 없어요':'첫 책을 꽂아 보세요'}</h2>${all.length||!mine()?'':'<p>ISBN이나 제목, 저자로 책을 찾아 올릴 수 있어요.</p><button class="pri" data-act="add">책 올리기</button>'}</div>`
+  const s=$('lsort').value,r=all.filter(b=>(stf==='all'||(stf==='pick'?b.pick:b.status===stf))&&(!v||norm(b.title+b.author+(b.isbn||'')).includes(v))).sort((a,b)=>s==='new'?bday(b).d.localeCompare(bday(a).d)||b.at-a.at:String(a[s]).localeCompare(String(b[s]),'ko'));
+  h=r.length?`<div class="grid">${r.map(b=>`<button data-act="open" data-a="${esc(b.id)}">${cover(b)}<small>${b.pick?'선정 · ':''}${ST[b.status]||''}<br>${dt(bday(b))}</small></button>`).join('')}</div>`:`<div class="empty"><h2>${all.length?'여기에 맞는 책이 없어요':'첫 책을 꽂아 보세요'}</h2>${all.length||!mine()?'':'<p>ISBN이나 제목, 저자로 책을 찾아 올릴 수 있어요.</p><button class="pri" data-act="add">책 올리기</button>'}</div>`
  }else{
-  const r=all.flatMap(b=>(b[tab]||[]).map(x=>({b,x}))).filter(({b,x})=>!v||norm(b.title+b.author+(x.text||'')+(x.title||'')+(x.note||'')).includes(v)).sort((a,b)=>b.x.at-a.x.at);
+  const r=all.flatMap(b=>(b[tab]||[]).map(x=>({b,x}))).filter(({b,x})=>!v||norm(b.title+b.author+(x.text||'')+(x.title||'')+(x.note||'')).includes(v)).sort((a,b)=>wday(b.x).d.localeCompare(wday(a.x).d)||b.x.at-a.x.at);
   h=r.length?r.map(({b,x})=>entry(tab,b,x,true)).join(''):`<div class="empty"><h2>${v?'찾는 기록이 없어요':'아직 기록이 없어요'}</h2>${mine()&&!v?`<p>${tab==='reports'?'독후감은 모든 파일로 올릴 수 있어요.':'책을 고르고 바로 쓸 수 있어요.'}</p>`:''}</div>`}
  $('lres').innerHTML=h;
 }
@@ -390,22 +395,22 @@ function entry(k,b,x,ref){const id=`data-a="${esc(b.id)}" data-b="${esc(x.id)}"`
  const body=k==='quotes'?`<blockquote>${esc(x.text)}</blockquote>${x.page?`<small class="mut">${esc(x.page)}쪽</small>`:''}${x.note?`<p class="t">${esc(x.note)}</p>`:''}`
  :k==='reviews'?`${x.title?`<strong>${esc(x.title)}</strong>`:''}<p class="t">${esc(x.text)}</p>`
  :`<div class="row"><strong>${esc(x.title||'독후감')}</strong>${mine()?`<span class="tag">${x.priv?'비공개':'공개'}</span>`:''}</div>${mine()?`<div><button class="${x.priv?'yel':''}" data-act="rpub" ${id}>${x.priv?'공개하기':'비공개로 바꾸기'}</button></div>`:''}${(x.docs||[]).map(wordView).join('')}<div class="shots">${x.files.filter(f=>!f.w&&PIC.test(f.type)).map(f=>`<a href="${esc(blob(f.id))}" ${/svg/.test(f.type)?`download="${esc(f.name)}"`:'target="_blank" rel="noopener"'}><img loading="lazy" src="${esc(blob(f.id))}" alt="${esc(f.name)}"></a>`).join('')}</div>${x.files.filter(f=>!f.w&&!PIC.test(f.type)).map(fileView).join('')}`;
- return`<article class="item">${body}<div class="row sp"><small class="mut">${ref?`<button class="txt" data-act="open" data-a="${esc(b.id)}" style="padding:0">${esc(b.title)}</button> · `:''}${day(x.at)}</small>${mine()?`<span>${k==='reports'?'':`<button class="txt" data-act="edit-${k}" ${id}>고치기</button>`}<button class="txt" data-act="del-${k}" ${id}>지우기</button></span>`:''}</div></article>`}
+ return`<article class="item">${body}<div class="row sp"><small class="mut">${ref?`<button class="txt" data-act="open" data-a="${esc(b.id)}" style="padding:0">${esc(b.title)}</button> · `:''}${dt(wday(x))}</small>${mine()?`<span><button class="txt" data-act="edit-${k}" ${id}>${k==='reports'?'제목·날짜 고치기':'고치기'}</button><button class="txt" data-act="del-${k}" ${id}>지우기</button></span>`:''}</div></article>`}
 
 /* ---------- 책 한 권 ---------- */
 function openBook(id){cur=id;drawBook();if(!$('book').open)$('book').showModal()}
 function drawBook(){
  if(!cur)return;const b=(guest?guest.books:books).get(cur);if(!b){cur=null;$('book').close();return}
  const a=document.activeElement,fk=$('book').contains(a)&&a.dataset.act?[a.dataset.act,a.dataset.a||'']:null,m=mine(),A=`data-a="${esc(b.id)}"`;
- const sec=(k,t,btn)=>`<h3>${t}</h3>${m?`<div><button data-act="new-${k}" ${A}>${btn}</button></div>`:''}${(b[k]||[]).length?`<div>${[...b[k]].reverse().map(x=>entry(k,b,x)).join('')}</div>`:'<p class="mut">아직 없어요.</p>'}`;
+ const sec=(k,t,btn)=>`<h3>${t}</h3>${m?`<div><button data-act="new-${k}" ${A}>${btn}</button></div>`:''}${(b[k]||[]).length?`<div>${[...b[k]].sort((p,q)=>wday(q).d.localeCompare(wday(p).d)||q.at-p.at).map(x=>entry(k,b,x)).join('')}</div>`:'<p class="mut">아직 없어요.</p>'}`;
  $('book').innerHTML=`<div class="dh"><h2>책 기록</h2><div class="row">${m?`<button data-act="delbook" ${A}>책 삭제</button>`:''}<button data-act="close">닫기</button></div></div><div class="db">
  <div class="bk">${cover(b)}<div><h2>${esc(b.title)}</h2><p>${esc(b.author)}</p><dl class="meta">${[['출판사',b.publisher],['출간',b.year],['쪽수',b.pages],['ISBN',b.isbn],['분야',b.category]].filter(x=>x[1]).map(x=>`<dt>${x[0]}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl></div></div>
  ${b.summary?`<p>${esc(b.summary)}</p>`:''}
  ${m?`<div class="seg" style="margin:0" role="group" aria-label="책 상태">${Object.entries(ST).map(([k,l])=>`<button data-act="status" data-a="${k}" aria-pressed="${b.status===k}">${l}</button>`).join('')}</div>
  <div class="row"><button class="${b.pick?'':'yel'}" data-act="pick">${b.pick?'선정 해제':'선정 책으로 뽑기'}</button><small class="mut">선정 ${[...books.values()].filter(x=>x.pick).length} / 5권</small></div>
- ${b.status==='read'?`<label class="f">다 읽은 날<input type="date" id="fin" value="${esc(b.finished||'')}"></label>`:''}
+ ${b.status==='read'?`<label class="f">완료한 날짜<input type="date" id="fin" value="${esc(b.finished||'')}"></label>`:''}<small class="mut">올린 날 ${day(b.at)}</small>
  <div class="opt" style="flex-wrap:wrap"><div style="flex:1 1 230px"><strong>책 정보 버전 ${b.ver||1}</strong><br><small>${b.verified?'검색으로 찾은 정보예요.':'직접 입력한 정보예요. 다시 검색해 업그레이드할 수 있어요.'}</small> ${/^https:\/\//.test(b.source||'')?`<a href="${esc(b.source)}" target="_blank" rel="noopener"><small>출처</small></a>`:''}</div><button data-act="upgrade" ${A}>버전 업그레이드</button>${(b.hist||[]).length?`<button class="txt" data-act="rollback" ${A}>이전 버전으로</button>`:''}</div>`
- :`<div class="row"><span class="badge">${ST[b.status]||''}</span>${b.finished?`<small>${esc(b.finished)} 다 읽음</small>`:''}<button class="pri" data-act="take" ${A}>내 서재에 담기</button></div>`}
+ :`<div class="row"><span class="badge">${ST[b.status]||''}</span><small>${dt(bday(b))}</small><button class="pri" data-act="take" ${A}>내 서재에 담기</button></div>`}
  ${sec('quotes','명언','명언 쓰기')}${sec('reviews','서평','서평 쓰기')}${sec('reports','독후감','파일 올리기')}
  </div>`;
  const f=$('fin');if(f)f.onchange=()=>save({...books.get(cur),finished:f.value});
@@ -428,9 +433,10 @@ function form(kind,o={}){
  ctl?.abort();F={kind,...o};const x=o.id&&o.book?(books.get(o.book)?.[kind]||[]).find(i=>i.id===o.id)||{}:{};
  if(kind==='setting')dlg('서재 설정',`<label class="f">서재 이름<input id="f-name" required maxlength="40" value="${esc(prof.isNew?'':prof.name)}" placeholder="예: 창가의 서재"></label><label class="f">소개<textarea id="f-intro" maxlength="300" style="min-height:80px">${esc(prof.intro)}</textarea></label>
   <label class="opt"><input type="radio" name="pub" id="f-priv" ${prof.public?'':'checked'}><span><strong>비공개</strong><br>나만 볼 수 있고 광장에서 검색되지 않아요.</span></label><label class="opt"><input type="radio" name="pub" id="f-pub" ${prof.public?'checked':''}><span><strong>공개</strong><br>${LOCAL?'공개 주소가 만들어지고, 주소를 받은 사람은 책, 명언, 서평, 공개 독후감의 제목과 꺼낸 글을 볼 수 있어요. 비공개 독후감은 담기지 않아요.':'책, 명언, 서평, 공개 독후감을 광장에 온 사람이 모두 볼 수 있어요. 비공개 독후감은 보이지 않아요.'}</span></label><button class="pri">저장</button>`);
- if(kind==='quotes')dlg(o.id?'명언 고치기':'명언 쓰기',`${o.id?'':bsel(o.book)}<label class="f">명언<textarea id="f-text" required maxlength="2000">${esc(x.text)}</textarea></label><label class="f">쪽수<input id="f-page" inputmode="numeric" maxlength="12" value="${esc(x.page)}"></label><label class="f">떠오른 생각<textarea id="f-note" maxlength="2000" style="min-height:80px">${esc(x.note)}</textarea></label><button class="pri">저장</button>`);
- if(kind==='reviews')dlg(o.id?'서평 고치기':'서평 쓰기',`${o.id?'':bsel(o.book)}<label class="f">제목<input id="f-title" maxlength="120" value="${esc(x.title)}"></label><label class="f">서평<textarea id="f-text" required maxlength="20000" style="min-height:260px">${esc(x.text)}</textarea></label><button class="pri">저장</button>`);
- if(kind==='reports')dlg('독후감 올리기',assets?`${bsel(o.book)}<label class="f">제목<input id="f-title" maxlength="120"></label><label class="f">파일<input type="file" id="f-files" multiple required ></label><label class="opt"><input type="radio" name="rp" id="f-rpriv" checked><span><strong>비공개</strong><br>나만 볼 수 있어요. 서재를 공개해도 보이지 않아요.</span></label><label class="opt"><input type="radio" name="rp" id="f-rpub"><span><strong>공개</strong><br>${LOCAL?'내 서재가 공개일 때 제목과 꺼낸 글이 공개 주소에 담겨요. 사진과 다른 파일은 담기지 않아요.':'내 서재가 공개일 때 광장에 온 사람이 볼 수 있어요.'}</span></label><small class="mut">${LOCAL?'모든 파일을 한 번에 10개까지 올려요. 워드(docx), 한글(hwp, hwpx), 파워포인트(pptx)는 글을 꺼내 바로 보여 주고 원본도 함께 저장해요.':'한 번에 10개까지 올려요. 워드(docx), 한글(hwp, hwpx), 파워포인트(pptx)는 글을 꺼내 바로 보여 주고 원본은 남기지 않아요. 사진, 영상, PDF, 텍스트는 그대로 저장해요. 엑셀, 소리, 압축 파일은 클로드가 저장을 막아 두어 PDF로 바꿔야 해요.'} <span class="cloud">비공개로 두어도 올린 파일은 이 광장의 관리자가 볼 수 있어요.</span></small><button class="pri" id="f-go">올리기</button>`:'<p>이 계정에는 파일을 올릴 권한이 없어요. 광장 주인에게 편집 권한을 요청해 주세요.</p>');
+ if(kind==='quotes')dlg(o.id?'명언 고치기':'명언 쓰기',`${o.id?'':bsel(o.book)}<label class="f">명언<textarea id="f-text" required maxlength="2000">${esc(x.text)}</textarea></label><label class="f">쪽수<input id="f-page" inputmode="numeric" maxlength="12" value="${esc(x.page)}"></label>${dIn(x)}<label class="f">떠오른 생각<textarea id="f-note" maxlength="2000" style="min-height:80px">${esc(x.note)}</textarea></label><button class="pri">저장</button>`);
+ if(kind==='reviews')dlg(o.id?'서평 고치기':'서평 쓰기',`${o.id?'':bsel(o.book)}<label class="f">제목<input id="f-title" maxlength="120" value="${esc(x.title)}"></label>${dIn(x)}<label class="f">서평<textarea id="f-text" required maxlength="20000" style="min-height:260px">${esc(x.text)}</textarea></label><button class="pri">저장</button>`);
+ if(kind==='reports'&&o.id)dlg('독후감 제목·날짜 고치기',`<label class="f">제목<input id="f-title" maxlength="120" value="${esc(x.title)}"></label>${dIn(x)}<button class="pri">저장</button>`);
+ else if(kind==='reports')dlg('독후감 올리기',assets?`${bsel(o.book)}<label class="f">제목<input id="f-title" maxlength="120"></label>${dIn({})}<label class="f">파일<input type="file" id="f-files" multiple required ></label><label class="opt"><input type="radio" name="rp" id="f-rpriv" checked><span><strong>비공개</strong><br>나만 볼 수 있어요. 서재를 공개해도 보이지 않아요.</span></label><label class="opt"><input type="radio" name="rp" id="f-rpub"><span><strong>공개</strong><br>${LOCAL?'내 서재가 공개일 때 제목과 꺼낸 글이 공개 주소에 담겨요. 사진과 다른 파일은 담기지 않아요.':'내 서재가 공개일 때 광장에 온 사람이 볼 수 있어요.'}</span></label><small class="mut">${LOCAL?'모든 파일을 한 번에 10개까지 올려요. 워드(docx), 한글(hwp, hwpx), 파워포인트(pptx)는 글을 꺼내 바로 보여 주고 원본도 함께 저장해요.':'한 번에 10개까지 올려요. 워드(docx), 한글(hwp, hwpx), 파워포인트(pptx)는 글을 꺼내 바로 보여 주고 원본은 남기지 않아요. 사진, 영상, PDF, 텍스트는 그대로 저장해요. 엑셀, 소리, 압축 파일은 클로드가 저장을 막아 두어 PDF로 바꿔야 해요.'} <span class="cloud">비공개로 두어도 올린 파일은 이 광장의 관리자가 볼 수 있어요.</span></small><button class="pri" id="f-go">올리기</button>`:'<p>이 계정에는 파일을 올릴 권한이 없어요. 광장 주인에게 편집 권한을 요청해 주세요.</p>');
  if(kind==='add'||kind==='upgrade'){const b=o.book&&books.get(o.book);const s=o.q||'',n=isbnOf(s).length>=10?s:'';
   dlg(b?'책 정보 업그레이드':'책 올리기',`<div class="two"><label class="f">ISBN<input id="s-isbn" inputmode="numeric" maxlength="20" autocomplete="off" value="${esc(b?b.isbn:n)}"></label><label class="f">제목<input id="s-title" maxlength="200" autocomplete="off" value="${esc(b?b.title:n?'':s)}"></label><label class="f">저자<input id="s-author" maxlength="200" autocomplete="off" value="${esc(b?b.author:'')}"></label></div>
   <div class="row"><button type="button" class="pri" data-act="lookup" id="s-go">맞는 책 찾기</button><label class="btn yel">바코드 사진으로 찾기<input type="file" id="s-cam" accept="image/*" style="position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0"></label><button type="button" data-act="manual">직접 입력</button></div><small class="mut">${b?'국립중앙도서관 자료에서 먼저 찾고, 없으면 '+(LOCAL?'서점 자료에서 스스로 찾아요.':sample?'웹에서 도서관과 서점을 찾아요. 웹 검색은 1분쯤 걸릴 수 있어요.':'직접 입력할 수 있어요.'):'국립중앙도서관 자료와 한국 서점에서 파는 외국 책 자료에서 찾아요. 제목은 앞부분부터 적어 주세요. '+(LOCAL?'없는 책은 서점 자료에서 이어서 찾아요.':'없는 책은 직접 입력한 뒤 버전 업그레이드로 정보를 채울 수 있어요.')+''}</small><div id="s-out" style="display:grid;gap:10px" aria-live="polite"></div><div id="s-end" style="display:grid;gap:16px"></div>`);$('s-cam').onchange=e=>scan(e.target.files[0])}
@@ -530,7 +536,7 @@ async function lookup(){
  finally{if(c===ctl&&$('s-go'))$('s-go').disabled=false}
 }
 function endForm(man){const b=F.book&&books.get(F.book);F.man=man;
- $('s-end').innerHTML=(man?info(b||{title:$('s-title').value,author:$('s-author').value,isbn:$('s-isbn').value}):'')+(b?`<button class="pri">버전 ${(b.ver||1)+1}로 업그레이드</button>`:stat()+'<button class="pri">내 서재에 올리기</button>');
+ $('s-end').innerHTML=(man?info(b||{title:$('s-title').value,author:$('s-author').value,isbn:$('s-isbn').value}):'')+(b?`<button class="pri">버전 ${(b.ver||1)+1}로 업그레이드</button>`:stat()+'<label class="f finw">완료한 날짜<input type="date" id="f-fin"></label><button class="pri">내 서재에 올리기</button>');
  $('s-end').scrollIntoView({block:'nearest'})}
 
 async function shrink(f){if(!/^image\/(?!gif|svg)/.test(f.type)&&!/\.(heic|heif)$/i.test(f.name))return f;
@@ -603,22 +609,23 @@ async function submit(){
    if(await save({...b,...n,...(F.man?d:{}),verified:!F.man,...(F.man?{source:''}:{}),ver:(ver||1)+1,hist:[...(b.hist||[]),{title,author,isbn:isbn||'',publisher:publisher||'',year:year||'',pages:pages||'',category:category||'',summary:summary||'',source:source||'',verified:!!verified,ver:ver||1}].slice(-10)}))done('책 정보를 새 버전으로 올렸어요.');else lock(false);return}
   const dup=[...books.values()].find(x=>d.isbn?x.isbn===d.isbn:norm(x.title+x.author)===norm(d.title+d.author));if(dup)return fe(`이미 서재에 있는 책이에요: ${dup.title}`);
   const pick=$('f-pick').checked;if(pick&&go5())return fe('선정 책은 5권까지예요. 한 권을 해제한 뒤 뽑아 주세요.');
-  lock(true);const id=nid();if(await save({id,at:Date.now(),...d,status:$('ff').querySelector('[name=st]:checked').value,pick,verified:!F.man,ver:1,quotes:[],reviews:[],reports:[]})){done('서재에 꽂았어요.');guest?.off?.();guest=null;stf='all';tab='books';if(view!=='library')location.hash='library';draw();openBook(id)}else lock(false);return}
+  lock(true);const id=nid();if(await save({id,at:Date.now(),...d,status:$('ff').querySelector('[name=st]:checked').value,pick,finished:isoD($('f-fin')?.value),verified:!F.man,ver:1,quotes:[],reviews:[],reports:[]})){done('서재에 꽂았어요.');guest?.off?.();guest=null;stf='all';tab='books';if(view!=='library')location.hash='library';draw();openBook(id)}else lock(false);return}
  const bid=F.id?F.book:$('f-book')?.value,b=books.get(bid);if(!b)return fe('책을 골라 주세요.');
+ if(k==='reports'&&F.id){lock(true);const x={title:$('f-title').value.trim(),d:isoD($('f-d').value)};if(await save({...b,reports:b.reports.map(i=>i.id===F.id?{...i,...x}:i)}))done('저장했어요.');else lock(false);return}
  if(k==='reports'){const fs=[...$('f-files').files];if(!fs.length)return fe('파일을 골라 주세요.');if(fs.length>10)return fe('한 번에 10개까지 올릴 수 있어요.');
-  const up=[],docs=[],title=$('f-title').value.trim(),priv=!$('f-rpub').checked;lock(true);
+  const up=[],docs=[],title=$('f-title').value.trim(),priv=!$('f-rpub').checked,d=isoD($('f-d').value);lock(true);
   try{for(const[at,f]of fs.entries()){$('f-go').textContent=`${at+1} / ${fs.length} 올리는 중`;
     const ex=/\.docx$/i.test(f.name)?word:/\.(hwpx?|pptx)$/i.test(f.name)?hangul:null;
     if(ex){let ok=true;try{docs.push(await ex(f,up))}catch(e){if(!LOCAL)throw e;ok=false}if(!LOCAL)continue;if(!ok)toast(`${f.name}의 글은 꺼내지 못해 원본만 저장했어요.`)}
     const g=await shrink(f),type=g.type||TY[f.name.split('.').pop().toLowerCase()]||'application/octet-stream';
     let r;try{r=await assets.upload(g,{type})}catch(e){if(e?.code==='unsupported_type')throw{own:`${f.name}: 이 형식은 클로드에 저장할 수 없어요. PDF로 바꿔 올리거나 GitHub 주소에서 올려 주세요. (${e.message})`};throw e}
     up.push({id:r.id,name:f.name.slice(0,150),type:r.contentType||type})}
-   const nb={...books.get(bid),reports:[...(books.get(bid).reports||[]),{id:nid(),at:Date.now(),title,files:up,priv,...(docs.length?{docs}:{})}]};
+   const nb={...books.get(bid),reports:[...(books.get(bid).reports||[]),{id:nid(),at:Date.now(),d,title,files:up,priv,...(docs.length?{docs}:{})}]};
    if(docs.length&&new Blob([JSON.stringify(nb)]).size>240000)throw{own:'이 책에 담을 수 있는 글의 양을 넘었어요. 글을 나누거나 PDF로 올려 주세요.'};
    if(!await save(nb))throw{own:'독후감을 저장하지 못했어요.'};done('독후감을 올렸어요.')}
   catch(e){up.forEach(f=>assets.delete(f.id).catch(()=>{}));lock(false);if($('f-go'))$('f-go').textContent='올리기';fe(e?.own||(e?.code==='too_large'?'파일이 너무 커요. 32MB 아래로 줄여 주세요.':e?.code==='quota_or_state'?'파일 저장 공간이 가득 찼어요.':e?.code==='unsupported_type'?e.message:e?.code==='invalid_request'?'텍스트 파일은 UTF-8로 저장해서 올려 주세요.':'올리지 못했어요. 잠시 뒤 다시 해 주세요.'))}return}
  const text=$('f-text').value.trim();if(!text)return fe('내용을 적어 주세요.');
- const x=k==='quotes'?{text,page:$('f-page').value.trim(),note:$('f-note').value.trim()}:{text,title:$('f-title').value.trim()};lock(true);
+ const x=k==='quotes'?{text,page:$('f-page').value.trim(),note:$('f-note').value.trim()}:{text,title:$('f-title').value.trim()};x.d=isoD($('f-d').value);lock(true);
  const arr=b[k]||[];if(await save({...b,[k]:F.id?arr.map(i=>i.id===F.id?{...i,...x}:i):[...arr,{id:nid(),at:Date.now(),...x}]}))done('저장했어요.');else lock(false)}
 
 function ask(t,p,label,fn){F={kind:'ask',fn};dlg(t,`<p>${esc(p)}</p><button class="pri">${label}</button>`)}
@@ -629,7 +636,7 @@ const pipe=(b,t)=>new Blob([b]).stream().pipeThrough(t);
 async function shelfLink(){
  let id=store.get('sid','');if(!id){id='s'+nid();store.set('sid',id)}
  const v={i:id,n:prof.name,d:prof.intro||'',u:Date.now(),b:[...books.values()].map(b=>[b.id,b.at,b.title,b.author,b.isbn||'',b.publisher||'',b.year||'',b.pages||'',b.category||'',b.status,b.pick?1:0,b.finished||'',
-  (b.quotes||[]).map(x=>[x.at,x.text,x.page||'',x.note||'']),(b.reviews||[]).map(x=>[x.at,x.title||'',x.text]),open_(b).reports.map(x=>[x.at,x.title||'',(x.docs||[]).map(d=>[d.name,d.b.filter(y=>y.k!=='g').map(y=>[y.k,y.r.map(z=>[z.t,z.f])])])])])};
+  (b.quotes||[]).map(x=>[x.at,x.text,x.page||'',x.note||'',isoD(x.d)]),(b.reviews||[]).map(x=>[x.at,x.title||'',x.text,isoD(x.d)]),open_(b).reports.map(x=>[x.at,x.title||'',(x.docs||[]).map(d=>[d.name,d.b.filter(y=>y.k!=='g').map(y=>[y.k,y.r.map(z=>[z.t,z.f])])]),isoD(x.d)])])};
  const u=new Uint8Array(await new Response(pipe(JSON.stringify(v),new CompressionStream('gzip'))).arrayBuffer());let s='';
  for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));
  return location.href.split('#')[0]+'#s='+btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -643,7 +650,7 @@ async function readLink(s){
  const v=JSON.parse(await new Blob(a).text()),t=(x,m)=>String(x??'').slice(0,m),at=x=>+x||0,ar=x=>Array.isArray(x)?x:[],id=x=>/^[a-z0-9]{6,40}$/.test(x)?x:nid();
  if(!/^s[a-z0-9]{6,40}$/.test(v.i)||!Array.isArray(v.b))throw 0;
  return{id:v.i,name:t(v.n,40)||'이름 없는 서재',intro:t(v.d,300),updated:at(v.u),books:v.b.slice(0,5000).filter(Array.isArray).map(b=>({id:id(b[0]),at:at(b[1]),title:t(b[2],200),author:t(b[3],200),isbn:isbnOf(t(b[4],20)),publisher:t(b[5],200),year:t(b[6],20),pages:t(b[7],20),category:t(b[8],100),status:Object.hasOwn(ST,b[9])?b[9]:'want',pick:!!b[10],finished:t(b[11],10),
-  quotes:ar(b[12]).map(x=>({id:nid(),at:at(x[0]),text:t(x[1],2000),page:t(x[2],12),note:t(x[3],2000)})),reviews:ar(b[13]).map(x=>({id:nid(),at:at(x[0]),title:t(x[1],120),text:t(x[2],20000)})),reports:ar(b[14]).map(x=>({id:nid(),at:at(x[0]),title:t(x[1],120),files:[],docs:ar(x[2]).slice(0,10).map(d=>({name:t(d[0],150),b:ar(d[1]).map(y=>({k:['h','l'].includes(y[0])?y[0]:'p',r:ar(y[1]).map(z=>({t:t(z[0],80000),f:t(z[1],2)}))}))}))}))}))}}
+  quotes:ar(b[12]).map(x=>({id:nid(),at:at(x[0]),d:isoD(x[4]),text:t(x[1],2000),page:t(x[2],12),note:t(x[3],2000)})),reviews:ar(b[13]).map(x=>({id:nid(),at:at(x[0]),d:isoD(x[3]),title:t(x[1],120),text:t(x[2],20000)})),reports:ar(b[14]).map(x=>({id:nid(),at:at(x[0]),d:isoD(x[3]),title:t(x[1],120),files:[],docs:ar(x[2]).slice(0,10).map(d=>({name:t(d[0],150),b:ar(d[1]).map(y=>({k:['h','l'].includes(y[0])?y[0]:'p',r:ar(y[1]).map(z=>({t:t(z[0],80000),f:t(z[1],2)}))}))}))}))}))}}
 async function openLink(s){history.replaceState(null,'','#plaza');
  let v;try{v=await readLink(s)}catch{return toast('서재 주소가 잘렸거나 맞지 않아요. 주소를 다시 받아 주세요.')}
  await connected;if(v.id===store.get('sid',''))return A.golib();
@@ -699,6 +706,7 @@ const A={
  play(){active()?halt():start()}
 };
 for(const k of['quotes','reviews','reports'])A['new-'+k]=a=>form(k,{book:a});
+A['edit-reports']=(a,i)=>form('reports',{book:a,id:i});
 for(const k of['quotes','reviews']){A['edit-'+k]=(a,i)=>form(k,{book:a,id:i});
  A['del-'+k]=async(a,i)=>{if(!can())return;const b=books.get(a),x=b[k].find(y=>y.id===i);if(await save({...b,[k]:b[k].filter(y=>y.id!==i)}))toast('지웠어요.','되돌리기',()=>{const n=books.get(a);if(n)save({...n,[k]:[...n[k],x].sort((p,q)=>p.at-q.at)})})}}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b&&!b.disabled)A[b.dataset.act]?.(b.dataset.a,b.dataset.b)});
@@ -730,8 +738,8 @@ const oops=e=>e?.own||(e?.code==='too_large'?'파일이 너무 커요. 32MB 아�
 const vid=(id,x='')=>`<video ${x||'controls'} playsinline preload="metadata" src="${esc(blob(id))}#t=0.1"></video>`,fileBox=b=>`<div class="fbox">${b.doc?wordView(b.doc):''}${b.f?fileView({id:b.f,name:b.n,type:b.t}):''}</div>`;
 /* 서재에서 한 일은 따로 저장하지 않고 책 기록에서 그때그때 만든다. 서재에서 고치거나 지우면 여기도 똑같이 바뀐다 */
 function events(){const o=[],put=(b,k,ic,label,at,x={},date)=>{const d=new Date(at);if(date||!isNaN(d))o.push({ev:k,id:b.id,key:k+b.id+(x.id||''),date:date||ymd(d),at:+at||0,icon:ic,title:b.title,label,text:x.text||x.title||'',pics:(x.files||[]).filter(f=>!f.w&&PIC.test(f.type)).map(f=>f.id),vids:(x.files||[]).filter(f=>/^video\//.test(f.type)).map(f=>f.id)})};
- for(const b of books.values()){put(b,'book','📚','책 올림',b.at);if(b.status==='read'&&/^\d{4}-\d\d-\d\d$/.test(b.finished||''))put(b,'fin','✅','다 읽음',b.up||b.at,{},b.finished);
-  for(const x of b.quotes||[])put(b,'quote','💬','명언',x.at,x);for(const x of b.reviews||[])put(b,'review','✍️','서평',x.at,{...x,text:x.title||x.text});for(const x of b.reports||[])put(b,'report','📝','독후감',x.at,x)}
+ for(const b of books.values()){const w=bday(b);w.own?put(b,'fin','✅','완료',b.at,{},w.d):put(b,'book','📚','책 올림',b.at);
+  for(const x of b.quotes||[])put(b,'quote','💬','명언',x.at,x,wday(x).d);for(const x of b.reviews||[])put(b,'review','✍️','서평',x.at,{...x,text:x.title||x.text},wday(x).d);for(const x of b.reports||[])put(b,'report','📝','독후감',x.at,x,wday(x).d)}
  return o}
 const items=()=>[...[...pages.values()].map(p=>({id:p.id,key:p.id,date:p.date,at:p.at,icon:p.icon||'📄',title:name(p),label:'기록',text:'',pics:pics(p),vids:vids(p),p})),...(lib?events():[])];
 const tab_=()=>`<div class="dtop"><div class="seg" role="group" aria-label="보기 고르기">${Object.entries(VW).map(([k,t])=>`<button data-act="dview" data-a="${k}" aria-pressed="${vw===k}">${t}</button>`).join('')}</div><label class="dlib"><input type="checkbox" id="dlib" ${lib?'checked':''}> 서재에서 한 일도 보기</label></div>`;

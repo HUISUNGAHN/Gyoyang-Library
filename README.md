@@ -5,7 +5,7 @@
 ## 여는 곳
 
 - claude.ai 아티팩트: 로그인한 계정에 기록이 저장되고, 서재 공개와 웹 검색 업그레이드까지 됩니다.
-- GitHub 주소: `https://huisungahn.github.io/Gyoyang-s-Seat/` (아래 방법으로 한 번 켜야 열립니다)
+- GitHub 주소: `https://huisungahn.github.io/Gyoyang-Library/`
 
 ### GitHub 주소 켜는 법
 
@@ -32,6 +32,7 @@ GitHub 주소에서는 기록이 지금 쓰는 브라우저에만 저장되고, 
 - 도서 자료에는 한국 ISBN(978-89, 979-11)이 붙은 책을 모두 담았습니다. 외국에서 나온 책과, 원본 자료가 만들어진 2022년 무렵 이후의 책은 없습니다.
 - 제목, 저자, 출판사는 국립중앙도서관 자료의 표기를 그대로 씁니다. 아주 긴 항목만 끝을 줄였습니다.
 - 버전 업그레이드는 도서 자료를 먼저 찾고, 없을 때 웹에서 국립중앙도서관 표기를 찾습니다.
+- 날짜는 책은 완료한 날, 독후감·서평·명언은 쓴 날을 쓰고, 비어 있으면 올린 날을 씁니다. 나의 기록에도 같은 날짜로 나옵니다.
 - 나의 기록은 위에서 캘린더(기본), 피드, 페이지 보기를 고릅니다. 세 보기는 같은 기록을 쓰고, 책 올림, 다 읽음, 명언, 서평, 독후감은 서재 기록에서 바로 만들어 함께 보여 줍니다.
 - 나의 기록에는 사진, 동영상, 파일을 올릴 수 있습니다. 받는 파일은 독후감과 같은 형식이고, 워드와 한글(hwp, hwpx), pptx는 글을 꺼내 보여 줍니다.
 - 나의 기록은 달력과 블록 편집기로 직접 만들었고 노션과 연결하지 않습니다. 내용은 공개 서재나 공개 주소에 들어가지 않습니다.
@@ -56,8 +57,8 @@ GitHub 주소에서는 기록이 지금 쓰는 브라우저에만 저장되고, 
 `bot/bot.py`가 날마다 한국 시간 새벽 3시 23분쯤 GitHub Actions에서 돌며, 국립중앙도서관 ISBN 서지정보에서 새로 나온 종이책을 받아 `new/`에 쌓습니다. 인공지능은 쓰지 않습니다.
 
 1. [국립중앙도서관 Open API](https://www.nl.go.kr/NL/contents/N31101010000.do)에서 회원 가입 뒤 인증키를 신청합니다. 담당자가 승인하면 쓸 수 있습니다.
-2. [저장소 Secrets](https://github.com/HUISUNGAHN/Gyoyang-s-Seat/settings/secrets/actions/new)에 이름 `NLK_KEY`로 인증키를 넣습니다. 코드나 문서에는 적지 않습니다.
-3. [새 책 봇](https://github.com/HUISUNGAHN/Gyoyang-s-Seat/actions/workflows/book-bot.yml)에서 Run workflow를 누르거나 다음 새벽을 기다립니다. 처음에는 2021년 1월 책부터 채우며, 한 번에 끝나지 않으면 다음 날 이어서 받습니다.
+2. [저장소 Secrets](https://github.com/HUISUNGAHN/Gyoyang-Library/settings/secrets/actions/new)에 이름 `NLK_KEY`로 인증키를 넣습니다. 코드나 문서에는 적지 않습니다.
+3. [새 책 봇](https://github.com/HUISUNGAHN/Gyoyang-Library/actions/workflows/book-bot.yml)에서 Run workflow를 누르거나 다음 새벽을 기다립니다. 처음에는 2021년 1월 책부터 채우며, 한 번에 끝나지 않으면 다음 날 이어서 받습니다.
 
 - 날마다 최근 두 달, 월요일에는 최근 13개월을 다시 받습니다. 전자책, 오디오북, 아직 나오지 않은 책은 뺍니다.
 - `new/status.json`에 마지막으로 일한 때와 결과가 남습니다. 시험: `python3 bot/test_bot.py`
