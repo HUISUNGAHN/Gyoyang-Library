@@ -193,6 +193,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}.stage
 @media(max-width:700px){.dt>div{grid-template-columns:minmax(0,1fr) auto}.dt>div>span:nth-child(2),.dt>div>span:nth-child(n+4){display:none}.fg{margin-inline:-16px;gap:2px}.ft{padding:8px}.ft small{font-size:12px}.chd input[type=search]{order:9;width:100%}}
 .ft video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.ft video~small{position:absolute;left:8px;bottom:8px;background:rgba(20,6,10,.72);color:#fff;padding:2px 8px;border-radius:4px}.crow video{flex:0 0 100%;width:100%;max-height:62vh;scroll-snap-align:center;background:#14060a}
 .k-vid video{max-width:100%;width:100%;max-height:70vh;border-radius:6px;display:block;background:#14060a}.fbox{flex:1;min-width:0;display:grid;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}.fbox a{white-space:normal}.pvw video{width:84px;height:84px;object-fit:cover;border-radius:4px;flex:none}.pvw span{flex:none;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;align-self:center}
+.nup{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.nup i{font-style:normal}
 </style>
 <section id="diary" hidden>
  <nav id="dside" aria-label="페이지 목록" hidden></nav>
@@ -805,7 +806,7 @@ function enter(){hist=[];redo=[];
  <div class="prop"><span>날짜</span><input type="date" id="ndt" value="${esc(P.date)}" aria-label="날짜"></div>
  <div class="prop"><span>태그</span><div class="tags" id="ntg"></div></div>
  <div class="prop"><span>책</span><select id="nbk" aria-label="책"><option value="">비어 있음</option>${bk.map(b=>`<option value="${esc(b.id)}" ${b.id===P.book?'selected':''}>${esc(b.title)}</option>`).join('')}</select></div>
- <div id="nbl"></div><button id="nadd">+ 블록 추가</button>
+ <div id="nbl"></div><button id="nadd">+ 블록 추가</button>${assets?`<div class="nup" role="group" aria-label="올리기">${KINDS.filter(k=>UP.includes(k[0])).map(k=>`<button data-act="pgup" data-a="${k[0]}"><i>${k[3]}</i> ${k[1]} 올리기</button>`).join('')}</div>`:''}
  <div id="ntpl" ${blank(P)?'':'hidden'}><small class="mut">틀로 시작하기</small><button data-act="pgtpl" data-a="day">하루 기록</button><button data-act="pgtpl" data-a="todo">할 일</button><button data-act="pgtpl" data-a="read">독서 기록</button></div></div>`;
  draw_();icon();tags();render();scrollTo(0,0);
  const t=$('nti'),fit=()=>{if(!CSS.supports('field-sizing','content')){t.style.height='auto';t.style.height=t.scrollHeight+'px'}};fit();
@@ -974,6 +975,7 @@ const TPL={day:['🌱','하루 기록',[['h2','오늘 한 일'],['todo',''],['h2
 Object.assign(A,{
  cmon(v){mon=+v?new Date(mon.getFullYear(),mon.getMonth()+ +v,1):new Date(new Date().getFullYear(),new Date().getMonth(),1);drawCal()},
  dview(v){vw=v;fn=60;draw_();$('cal').querySelector(`[data-act=dview][data-a=${v}]`)?.focus({preventScroll:true})},dmore(){fn+=60;vw==='page'?drawRows():draw_()},dpost(){compose()},dsee(i){const p=pages.get(i);if(p)see(p)},dedit(i){F=null;$('form').close();A.pgopen(i)},dcar(v){const c=$('crow');c.scrollBy({left:+v*c.clientWidth,behavior:'smooth'})},
+ pgup(k){const l=P?.blocks.at(-1);if(!l)return;let i=l.i;if(l.d){const n=nb();pull(i);snap();P.blocks.push(n);render();i=n.i}setKind(i,k)},
  pgnew(d){make(d||ymd(new Date()))},pgopen(i){location.hash='diary-'+i},pgback(){location.hash='diary'},
  pgmore(d){const a=items().filter(p=>p.date===d).sort((x,y)=>!!x.ev-!!y.ev||x.at-y.at);pop(document.querySelector(`[data-day="${d}"] .more`),a.map(x=>({h:`<i>${esc(x.icon)}</i>${esc(full(x))}`,f:()=>x.ev?A.open(x.id):A.pgopen(x.id)})),{head:nice(d)})},
  pgtpl(k){const[ic,t,b]=TPL[k];snap();P.icon=ic;P.title=P.title||t;$('nti').value=P.title;P.blocks=b.map(([k,t])=>nb(k,t?[{t,f:''}]:[]));icon();const f=P.blocks.find(b=>!txt(b));render(f.i,0);touch()},
