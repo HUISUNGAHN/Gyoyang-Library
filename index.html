@@ -178,11 +178,27 @@ input[type=range]{width:100%;height:44px;accent-color:var(--red);margin:0}.stage
 #pop{width:270px;max-height:330px;overflow:auto}#pop button{width:100%;justify-content:flex-start;background:none;min-height:38px;padding:4px 10px;font-weight:400;text-align:left}#pop button[aria-selected=true],#pop button:hover{background:var(--pink)}#pop button i{font-style:normal;width:28px;flex:none;text-align:center;font-weight:700}#pop p{padding:6px 10px;font-size:13px;color:var(--mut)}#pop.emo{width:312px;display:grid;grid-template-columns:repeat(7,1fr)}#pop.emo button{justify-content:center;font-size:23px;padding:0;min-height:42px}#pop.emo .wide{grid-column:1/-1;font-size:15px}
 #fmt{display:flex;gap:2px;padding:4px}#fmt button{background:none;min-height:36px;min-width:38px;padding:4px 10px}#fmt button:hover,#fmt [aria-pressed=true]{background:var(--pink)}
 @media(max-width:700px){.nb{padding-inline:16px}.bl .hd{position:static;order:9;padding:0}.bl .hd [data-p]{display:none}.bl:focus-within>.hd{opacity:1}.prop{grid-template-columns:76px 1fr}}
+.dtop{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;margin-bottom:22px}.dtop .seg{margin:0}.dlib{display:flex;align-items:center;gap:8px;font-size:15px;min-height:44px}
+.day .pg.ev{background:var(--pink);border-color:transparent}.day:hover .pg.ev{background:var(--bg)}
+.fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:20px}
+.ft{position:relative;aspect-ratio:1;min-height:0;padding:14px;border-radius:0;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:6px;text-align:left;background:var(--c,var(--pink));color:var(--t,var(--ink))}.ft:hover{filter:brightness(.93)}
+.ft img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ft strong{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;font-size:clamp(13px,2vw,19px);line-height:1.4;word-break:break-word}.ft .big{font-size:clamp(18px,3vw,30px);line-height:1.2}
+.ft small{margin-top:auto;font-size:13px}.ft img~small,.ft .many{position:absolute;background:rgba(20,6,10,.72);color:#fff;padding:2px 8px;border-radius:4px;font-size:13px;font-style:normal}.ft img~small{left:8px;bottom:8px}.ft .many{right:8px;top:8px}
+.car{position:relative}.crow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:var(--pink);border-radius:6px}.crow img{flex:0 0 100%;width:100%;max-height:62vh;object-fit:contain;scroll-snap-align:center}.car button{position:absolute;top:calc(50% - 22px);left:8px;width:44px;padding:0;font-size:22px;background:var(--bg)}.car button:last-child{left:auto;right:8px}
+.capt{display:grid;gap:4px;line-height:1.7;overflow-wrap:anywhere}.capt p{white-space:pre-wrap}.htag{color:var(--link)}.pvw{display:flex;gap:6px;overflow-x:auto}.pvw img{width:84px;height:84px;object-fit:cover;border-radius:4px;flex:none}
+.chd input[type=search]{width:240px;max-width:100%}
+.dt{margin-top:18px;border-top:1.5px solid var(--line)}.dt>div{display:grid;grid-template-columns:minmax(0,2.4fr) 72px 110px minmax(0,1fr) minmax(0,1.2fr);gap:12px;align-items:center;border-bottom:1px solid var(--line);min-height:46px;font-size:15px}.dt>div>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dt .dh_{min-height:36px;color:var(--mut);font-size:14px}.dt button{background:none;width:100%;justify-content:flex-start;padding:4px 6px;text-align:left}.dt button b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dt button:hover{background:var(--pink)}.dt .tag{font-style:normal}
+#dside{display:none}.ft small{max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(min-width:1000px){.pgs_{display:grid;grid-template-columns:240px minmax(0,1fr);align-items:start}.pgs_>.wrap{margin-block:0}.pgs_[hidden]{display:none}.pgs_ #dside:not([hidden]){display:grid;gap:2px;position:sticky;top:0;max-height:100vh;overflow:auto;padding:28px 10px;background:light-dark(#fff7f7,#241017);min-height:calc(100vh - 60px);align-content:start}#dside button{background:none;justify-content:flex-start;min-height:36px;padding:4px 10px;font-weight:400;gap:8px;text-align:left}#dside button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#dside button:hover,#dside [aria-current]{background:var(--pink)}#dside [aria-current]{font-weight:700}}
+@media(max-width:700px){.dt>div{grid-template-columns:minmax(0,1fr) auto}.dt>div>span:nth-child(2),.dt>div>span:nth-child(n+4){display:none}.fg{margin-inline:-16px;gap:2px}.ft{padding:8px}.ft small{font-size:12px}.chd input[type=search]{order:9;width:100%}}
+.ft video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}.ft video~small{position:absolute;left:8px;bottom:8px;background:rgba(20,6,10,.72);color:#fff;padding:2px 8px;border-radius:4px}.crow video{flex:0 0 100%;width:100%;max-height:62vh;scroll-snap-align:center;background:#14060a}
+.k-vid video{max-width:100%;width:100%;max-height:70vh;border-radius:6px;display:block;background:#14060a}.fbox{flex:1;min-width:0;display:grid;gap:8px;padding:10px 14px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}.fbox a{white-space:normal}.pvw video{width:84px;height:84px;object-fit:cover;border-radius:4px;flex:none}.pvw span{flex:none;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;align-self:center}
 </style>
 <section id="diary" hidden>
+ <nav id="dside" aria-label="페이지 목록" hidden></nav>
  <div class="wrap cal" id="cal"></div>
  <div class="wrap" id="npage" hidden></div>
- <input type="file" id="nimg" accept="image/*" multiple hidden>
+ <input type="file" id="nimg" multiple hidden>
 </section>
 </main>
 
@@ -572,6 +588,7 @@ const wordView=d=>{const n=d.b.reduce((a,x)=>a+(x.r||[]).reduce((c,y)=>c+y.t.len
  return`<details class="word" ${n<=800?'open':''}><summary>${esc(d.name)} · ${n.toLocaleString()}자</summary>${h}${u?'</ul>':''}</details>`};
 async function submit(){
  if(F.kind==='share')return copyLink();
+ if(F.kind==='dpost')return Diary.post();if(F.kind==='dsee')return;
  if(F.kind==='kkey'){const k=$('f-key').value.trim(),b=$('ff').querySelector('.pri');fe();b.disabled=true;try{if(k)await kakao({title:'코스모스'},k);store.set('kakao',k);F=null;$('form').close();toast(k?'서점 검색을 연결했어요.':'연결을 끊었어요.')}catch(e){b.disabled=false;fe(e?.status===401||e?.status===403?'키가 맞지 않아요. REST API 키인지 확인해 주세요.':'카카오에 닿지 못했어요. 잠시 뒤 다시 해 주세요.')}return}
  const k=F.kind,btns=$('ff').querySelectorAll('button');fe();const lock=v=>btns.forEach(b=>b.disabled=v);
  const done=m=>{F=null;$('form').close();toast(m)};
@@ -694,26 +711,76 @@ const Diary=(()=>{
 const col=()=>base().collection('pages'),pad=n=>String(n).padStart(2,'0'),ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const WD=['일','월','화','수','목','금','토'],nice=s=>{const[y,m,d]=s.split('-').map(Number);return`${y}년 ${m}월 ${d}일 ${WD[new Date(y,m-1,d).getDay()]}요일`};
 let pages=new Map(),loaded=false,mon=new Date(new Date().getFullYear(),new Date().getMonth(),1);
+/* 보기는 셋(cal 캘린더, feed 피드, page 페이지)이고 자료는 하나다. 앱을 새로 열면 늘 캘린더부터 */
+const VW={cal:'캘린더',feed:'피드',page:'페이지'};let vw='cal',lib=store.get('dlib',true),fn=60,pq='';
 /* P는 열린 페이지. 글이 없는 새 페이지는 저장하지 않는다 */
 let P=null,dirty=false,timer=0,saving=false,isNew=false;
-const KINDS=[['p','글','글자','T','text'],['h1','제목 1','큰 제목','H1','heading'],['h2','제목 2','중간 제목','H2','heading'],['h3','제목 3','작은 제목','H3','heading'],['todo','할 일 목록','체크 상자','☑','todo check'],['ul','글머리 기호 목록','점 목록','•','bullet list'],['ol','번호 매기기 목록','숫자 목록','1.','number list'],['tog','토글 목록','접기 펼치기','▸','toggle'],['q','인용','따옴표','❝','quote'],['call','콜아웃','강조 상자','💡','callout'],['code','코드','코드','</>','code'],['hr','구분선','줄','―','divider line'],['img','사진','그림 이미지','▧','image photo']];
+const KINDS=[['p','글','글자','T','text'],['h1','제목 1','큰 제목','H1','heading'],['h2','제목 2','중간 제목','H2','heading'],['h3','제목 3','작은 제목','H3','heading'],['todo','할 일 목록','체크 상자','☑','todo check'],['ul','글머리 기호 목록','점 목록','•','bullet list'],['ol','번호 매기기 목록','숫자 목록','1.','number list'],['tog','토글 목록','접기 펼치기','▸','toggle'],['q','인용','따옴표','❝','quote'],['call','콜아웃','강조 상자','💡','callout'],['code','코드','코드','</>','code'],['hr','구분선','줄','―','divider line'],['img','사진','그림 이미지','▧','image photo'],['vid','동영상','비디오 영상','▶','video movie'],['file','파일','문서 한글 워드 피디에프 음악','📎','file pdf word hwp pptx audio']];
 const LIST=['ul','ol','todo'],PH={p:"글을 쓰거나 '/'를 눌러 블록을 고르세요",h1:'제목 1',h2:'제목 2',h3:'제목 3',todo:'할 일',ul:'목록',ol:'목록',tog:'토글',q:'인용문',call:'내용을 적어 주세요',code:'코드'};
-const nb=(k='p',r=[],d=0)=>({i:nid(),k,r,d}),txt=b=>(b.r||[]).map(x=>x.t).join(''),noText=k=>k==='hr'||k==='img';
+const nb=(k='p',r=[],d=0)=>({i:nid(),k,r,d}),txt=b=>(b.r||[]).map(x=>x.t).join(''),UP=['img','vid','file'],noText=k=>k==='hr'||UP.includes(k);
+const pics=p=>(p.blocks||[]).filter(b=>b.k==='img').map(b=>b.f),vids=p=>(p.blocks||[]).filter(b=>b.k==='vid').map(b=>b.f),name=p=>p.title?.trim()||(p.blocks||[]).map(txt).find(t=>t.trim())?.trim().split('\n')[0].slice(0,60)||(pics(p).length?'사진':vids(p).length?'동영상':(p.blocks||[]).find(b=>b.k==='file')?.n||'제목 없음');
+/* 파일 하나를 올려 블록으로 만든다. 받는 형식과 글 꺼내기는 독후감 올리기와 같다 */
+async function intake(f,d=0){const ids=[],up=[],n=f.name.slice(0,150);try{let doc=null;const ex=/\.docx$/i.test(f.name)?word:/\.(hwpx?|pptx)$/i.test(f.name)?hangul:null;
+ if(ex){try{doc=await ex(f,up)}catch(e){if(!LOCAL)throw e;toast(`${f.name}의 글은 꺼내지 못해 원본만 저장했어요.`)}up.forEach(x=>ids.push(x.id));if(doc&&new Blob([JSON.stringify(doc)]).size>200000)throw{own:`${f.name}: 한 페이지에 담을 수 있는 글의 양을 넘었어요. 글을 나누거나 PDF로 올려 주세요.`};if(!LOCAL)return{b:{...nb('file',[],d),f:'',n,t:'',doc},ids}}
+ const g=await shrink(f),type=g.type||TY[f.name.split('.').pop().toLowerCase()]||'application/octet-stream';let r;try{r=await assets.upload(g,{type})}catch(e){if(e?.code==='unsupported_type')throw{own:`${f.name}: 이 형식은 클로드에 저장할 수 없어요. PDF로 바꿔 올리거나 GitHub 주소에서 올려 주세요.`};throw e}
+ ids.push(r.id);const t=r.contentType||type;return{b:{...nb(PIC.test(t)?'img':/^video\//.test(t)?'vid':'file',[],d),f:r.id,n,t,...(doc?{doc}:{})},ids}}
+ catch(e){[...new Set([...ids,...up.map(x=>x.id)])].forEach(i=>assets.delete(i).catch(()=>{}));throw e}}
+const oops=e=>e?.own||(e?.code==='too_large'?'파일이 너무 커요. 32MB 아래로 줄여 주세요.':e?.code==='quota_or_state'?'이 브라우저에 남은 저장 공간이 모자라요.':'파일을 올리지 못했어요. 잠시 뒤 다시 해 주세요.');
+const vid=(id,x='')=>`<video ${x||'controls'} playsinline preload="metadata" src="${esc(blob(id))}#t=0.1"></video>`,fileBox=b=>`<div class="fbox">${b.doc?wordView(b.doc):''}${b.f?fileView({id:b.f,name:b.n,type:b.t}):''}</div>`;
+/* 서재에서 한 일은 따로 저장하지 않고 책 기록에서 그때그때 만든다. 서재에서 고치거나 지우면 여기도 똑같이 바뀐다 */
+function events(){const o=[],put=(b,k,ic,label,at,x={},date)=>{const d=new Date(at);if(date||!isNaN(d))o.push({ev:k,id:b.id,key:k+b.id+(x.id||''),date:date||ymd(d),at:+at||0,icon:ic,title:b.title,label,text:x.text||x.title||'',pics:(x.files||[]).filter(f=>!f.w&&PIC.test(f.type)).map(f=>f.id),vids:(x.files||[]).filter(f=>/^video\//.test(f.type)).map(f=>f.id)})};
+ for(const b of books.values()){put(b,'book','📚','책 올림',b.at);if(b.status==='read'&&/^\d{4}-\d\d-\d\d$/.test(b.finished||''))put(b,'fin','✅','다 읽음',b.up||b.at,{},b.finished);
+  for(const x of b.quotes||[])put(b,'quote','💬','명언',x.at,x);for(const x of b.reviews||[])put(b,'review','✍️','서평',x.at,{...x,text:x.title||x.text});for(const x of b.reports||[])put(b,'report','📝','독후감',x.at,x)}
+ return o}
+const items=()=>[...[...pages.values()].map(p=>({id:p.id,key:p.id,date:p.date,at:p.at,icon:p.icon||'📄',title:name(p),label:'기록',text:'',pics:pics(p),vids:vids(p),p})),...(lib?events():[])];
+const tab_=()=>`<div class="dtop"><div class="seg" role="group" aria-label="보기 고르기">${Object.entries(VW).map(([k,t])=>`<button data-act="dview" data-a="${k}" aria-pressed="${vw===k}">${t}</button>`).join('')}</div><label class="dlib"><input type="checkbox" id="dlib" ${lib?'checked':''}> 서재에서 한 일도 보기</label></div>`;
+const act=x=>x.ev?`data-act="open" data-a="${esc(x.id)}"`:`data-act="pgopen" data-a="${esc(x.id)}"`,full=x=>x.ev?`${x.label}: ${x.title}`:x.title;
 
 /* ---------- 달력 ---------- */
 function drawCal(){
  const y=mon.getFullYear(),m=mon.getMonth(),first=new Date(y,m,1-mon.getDay()),n=Math.ceil((mon.getDay()+new Date(y,m+1,0).getDate())/7)*7,today=ymd(new Date());
- const by=new Map();for(const p of pages.values()){if(!by.has(p.date))by.set(p.date,[]);by.get(p.date).push(p)}for(const a of by.values())a.sort((x,z)=>x.at-z.at);
- const chip=p=>`<button class="pg" data-act="pgopen" data-a="${esc(p.id)}" title="${esc(p.title||'제목 없음')}">${esc(p.icon||'📄')} <span>${esc(p.title||'제목 없음')}</span></button>`;
- let h=`<div class="chd"><h1>${y}년 ${m+1}월</h1><button data-act="cmon" data-a="-1" aria-label="이전 달">‹</button><button data-act="cmon" data-a="0">오늘</button><button data-act="cmon" data-a="1" aria-label="다음 달">›</button></div><p class="mut" style="margin-top:6px">날짜의 + 를 눌러 그날 한 일을 적어요. 기록은 나만 볼 수 있어요.</p>`;
- if(!db||!uid||!loaded)h+=`<div class="empty"><p>${esc(dead||'기록을 불러오는 중이에요.')}</p></div>`;
+ const by=new Map();const all=items();for(const p of all){if(!by.has(p.date))by.set(p.date,[]);by.get(p.date).push(p)}for(const a of by.values())a.sort((x,z)=>!!x.ev-!!z.ev||x.at-z.at);
+ const chip=x=>`<button class="pg ${x.ev?'ev':''}" ${act(x)} title="${esc(full(x))}" aria-label="${esc(full(x))}">${esc(x.icon)} <span>${esc(x.title)}</span></button>`;
+ let h=tab_()+`<div class="chd"><h1>${y}년 ${m+1}월</h1><button data-act="cmon" data-a="-1" aria-label="이전 달">‹</button><button data-act="cmon" data-a="0">오늘</button><button data-act="cmon" data-a="1" aria-label="다음 달">›</button></div><p class="mut" style="margin-top:6px">날짜의 + 를 눌러 그날 한 일을 적어요. 기록은 나만 볼 수 있어요.</p>`+wait();
  h+=`<div class="cg">${WD.map(w=>`<div class="wd">${w}</div>`).join('')}`;
  for(let i=0;i<n;i++){const d=new Date(first.getFullYear(),first.getMonth(),first.getDate()+i),k=ymd(d),a=by.get(k)||[];
   h+=`<div class="day ${d.getMonth()!==m?'out':''} ${['su','','','','','','sa'][d.getDay()]} ${k===today?'now':''}" data-day="${k}"><time datetime="${k}">${d.getDate()}</time><button class="plus" data-act="pgnew" data-a="${k}" aria-label="${nice(k)}에 새 기록" title="새 기록">+</button><div class="pgs" style="display:grid;gap:4px">${a.slice(0,3).map(chip).join('')}${a.length>3?`<button class="more" data-act="pgmore" data-a="${k}">${a.length-3}개 더</button>`:''}</div></div>`}
- h+='</div>';const L=[...pages.values()].filter(p=>p.date.startsWith(`${y}-${pad(m+1)}`)).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at);
- h+=`<div id="clist"><h2>이달의 기록</h2>${L.length?L.map(p=>`<button data-act="pgopen" data-a="${esc(p.id)}"><small>${+p.date.slice(8)}일</small> ${esc(p.icon||'📄')} ${esc(p.title||'제목 없음')}</button>`).join(''):'<p class="mut" style="margin-top:8px">아직 기록이 없어요.</p>'}</div>`;
+ h+='</div>';const L=all.filter(p=>p.date.startsWith(`${y}-${pad(m+1)}`)).sort((a,b)=>a.date.localeCompare(b.date)||a.at-b.at);
+ h+=`<div id="clist"><h2>이달의 기록</h2>${L.length?L.map(x=>`<button ${act(x)}><small>${+x.date.slice(8)}일</small> ${esc(x.icon)} ${esc(full(x))}</button>`).join(''):'<p class="mut" style="margin-top:8px">아직 기록이 없어요.</p>'}</div>`;
  $('cal').innerHTML=h}
-function draw_(){const on=!!P;$('cal').hidden=on;$('npage').hidden=!on;if(!on)drawCal()}
+const wait=()=>!db||!uid||!loaded?`<div class="empty"><p>${esc(dead||'기록을 불러오는 중이에요.')}</p></div>`:'';
+const late=(a,b)=>b.date.localeCompare(a.date)||b.at-a.at;
+
+/* ---------- 피드: 사진을 앞세운 세 칸 격자. 누르면 게시물이 열린다 ---------- */
+function drawFeed(){const L=items().sort(late),n=pages.size;
+ $('cal').innerHTML=tab_()+`<div class="chd"><h1>나의 피드</h1><button class="pri" data-act="dpost">새 게시물</button></div><p class="mut" style="margin-top:6px">기록 ${n}개${lib?`, 서재에서 한 일 ${L.length-n}개`:''}. 나만 볼 수 있어요.</p>`+wait()
+ +(L.length?`<div class="fg">${L.slice(0,fn).map(x=>`<button class="ft" ${x.ev?act(x):`data-act="dsee" data-a="${esc(x.id)}"`} aria-label="${esc(nice(x.date)+' '+full(x))}" ${x.pics.length+x.vids.length?'':`style="${pal(x.title)}"`}>${x.pics.length+x.vids.length?`${x.pics.length?`<img loading="lazy" src="${esc(blob(x.pics[0]))}" alt="">`:vid(x.vids[0],'muted tabindex="-1"')}${x.pics.length+x.vids.length>1?`<i class="many">1/${x.pics.length+x.vids.length}</i>`:x.vids.length?'<i class="many">▶</i>':''}`:`<span class="big">${esc(x.icon)}</span><strong>${esc(x.ev==='quote'||x.ev==='review'||x.ev==='report'?x.text||x.title:x.title)}</strong>`}<small>${x.ev?esc(x.label)+' · ':''}${+x.date.slice(5,7)}월 ${+x.date.slice(8)}일</small></button>`).join('')}</div>${L.length>fn?`<div class="row" style="margin-top:18px"><button data-act="dmore">더 보기 (${L.length-fn}개 남음)</button></div>`:''}`:loaded?'<div class="empty"><p>사진, 동영상, 파일, 글을 올리면 여기에 쌓여요. 캘린더와 페이지에도 함께 나와요.</p></div>':'')}
+function see(p){F={kind:'dsee'};const g=(p.blocks||[]).filter(b=>b.k==='img'||b.k==='vid'),b=(p.blocks||[]).filter(b=>!noText(b.k)&&txt(b).trim()),bk=books.get(p.book);
+ dlg(esc(p.title.trim()||nice(p.date)),`${g.length?`<div class="car"><div class="crow" id="crow" tabindex="0" aria-label="사진과 동영상 ${g.length}개">${g.map((b,n)=>b.k==='vid'?vid(b.f):`<img src="${esc(blob(b.f))}" alt="사진 ${n+1}">`).join('')}</div>${g.length>1?`<button type="button" data-act="dcar" data-a="-1" aria-label="이전">‹</button><button type="button" data-act="dcar" data-a="1" aria-label="다음">›</button>`:''}</div>`:''}
+ ${b.length?`<div class="capt">${b.map(b=>`<p>${b.k==='todo'?(b.c?'☑ ':'☐ '):b.k==='ul'||b.k==='ol'?'• ':''}${html(b.r)}</p>`).join('')}</div>`:''}
+ ${(p.blocks||[]).filter(b=>b.k==='file').map(fileBox).join('')}${p.tags?.length?`<p class="htag">${p.tags.map(t=>'#'+esc(t)).join(' ')}</p>`:''}${bk?`<p>📚 ${esc(bk.title)}</p>`:''}<div class="row sp"><small class="mut">${nice(p.date)}</small><button type="button" data-act="dedit" data-a="${esc(p.id)}">페이지로 열어 고치기</button></div>`);$('form').querySelector('[data-act=fclose]').textContent='닫기'}
+function compose(){if(!can())return;F={kind:'dpost'};
+ dlg('새 게시물',`${assets?'<label class="f">사진, 동영상, 파일<input type="file" id="f-ph" multiple></label><div class="pvw" id="pvw"></div>':''}<label class="f">글<textarea id="f-cap" maxlength="5000" style="min-height:130px"></textarea></label><label class="f">태그<input id="f-tg" maxlength="200" placeholder="예: 독서, 여행"></label><label class="f">날짜<input type="date" id="f-dt" value="${ymd(new Date())}" required></label><button class="pri" id="f-go">올리기</button>`);
+ let us=[];const drop=()=>{us.forEach(URL.revokeObjectURL);us=[]};if($('f-ph'))$('f-ph').onchange=()=>{drop();$('pvw').innerHTML=[...$('f-ph').files].slice(0,10).map(f=>{const v=/^video\//.test(f.type);if(!v&&!PIC.test(f.type))return`<span>📎 ${esc(f.name)}</span>`;const u=URL.createObjectURL(f);us.push(u);return v?`<video muted preload="metadata" src="${u}#t=0.1"></video>`:`<img src="${u}" alt="">`}).join('')};$('form').addEventListener('close',drop,{once:true})}
+async function post(){const fs=[...($('f-ph')?.files||[])],cap=$('f-cap').value.trim(),date=$('f-dt').value,b=$('f-go');fe();
+ if(!fs.length&&!cap)return fe('사진, 동영상, 파일, 글 가운데 하나는 넣어 주세요.');if(fs.length>10)return fe('한 번에 10개까지 올릴 수 있어요.');if(!date)return fe('날짜를 골라 주세요.');
+ const ids=[],bl=[];b.disabled=true;
+ try{for(const[n,f]of fs.entries()){b.textContent=`${n+1} / ${fs.length} 올리는 중`;const x=await intake(f);ids.push(...x.ids);bl.push(x.b)}
+  for(const t of cap?cap.split('\n'):[''])bl.push(nb('p',t?[{t,f:''}]:[]));
+  const p={id:nid(),date,icon:'',title:'',tags:[...new Set($('f-tg').value.split(/[,#\s]+/).filter(Boolean).map(t=>t.slice(0,30)))].slice(0,20),book:'',blocks:bl,files:ids,at:Date.now(),up:Date.now()};
+  if(new Blob([JSON.stringify(p)]).size>240000)throw{own:'한 게시물에 담을 수 있는 글의 양을 넘었어요. 나눠서 올려 주세요.'};
+  await queue(()=>col().doc(p.id).set(p));pages.set(p.id,p);F=null;$('form').close();toast('기록을 올렸어요.');draw_()}
+ catch(e){ids.forEach(i=>assets?.delete(i).catch(()=>{}));if($('f-go')===b){b.disabled=false;b.textContent='올리기';fe(oops(e))}}}
+
+/* ---------- 페이지: 모든 기록을 표로 보고, 넓은 화면에서는 옆 목록으로 페이지를 오간다 ---------- */
+const rows=()=>{const v=norm(pq);return items().filter(x=>!v||norm(full(x)+x.text+(x.p?(x.p.tags||[]).join('')+(books.get(x.p.book)?.title||'')+(x.p.blocks||[]).map(b=>txt(b)+(b.n||'')).join(''):'')).includes(v)).sort(late)};
+function drawRows(){const L=rows();$('dtb').innerHTML=L.length?`<div class="dt" role="table" aria-label="모든 기록"><div role="row" class="dh_"><span role="columnheader">이름</span><span role="columnheader">종류</span><span role="columnheader">날짜</span><span role="columnheader">태그</span><span role="columnheader">책</span></div>${L.slice(0,fn).map(x=>`<div role="row"><span role="cell"><button ${act(x)}>${esc(x.icon)} <b>${esc(x.title)}</b></button></span><span role="cell">${esc(x.label)}</span><span role="cell">${x.date.replace(/-0?/g,'. ')}</span><span role="cell">${(x.p?.tags||[]).map(t=>`<i class="tag">${esc(t)}</i>`).join(' ')}</span><span role="cell">${esc(x.ev?x.title:books.get(x.p.book)?.title||'')}</span></div>`).join('')}</div>${L.length>fn?`<div class="row" style="margin-top:18px"><button data-act="dmore">더 보기 (${L.length-fn}개 남음)</button></div>`:''}`:loaded?`<div class="empty"><p>${pq?'맞는 기록이 없어요.':'아직 페이지가 없어요. 새 페이지를 눌러 첫 글을 적어 보세요.'}</p></div>`:''}
+function drawPages(){const f=document.activeElement?.id==='dpq'&&$('dpq').selectionStart;
+ $('cal').innerHTML=tab_()+`<div class="chd"><h1>모든 페이지</h1><input type="search" id="dpq" aria-label="기록 검색" placeholder="기록 검색" autocomplete="off" value="${esc(pq)}"><button class="pri" data-act="pgnew">새 페이지</button></div>`+wait()+'<div id="dtb"></div>';drawRows();
+ $('dpq').oninput=()=>{pq=$('dpq').value;fn=60;drawRows()};if(f!==false&&f!=null){$('dpq').focus();$('dpq').setSelectionRange(f,f)}}
+function side(){const on=vw==='page';$('diary').classList.toggle('pgs_',on);$('dside').hidden=!on;if(!on)return;const L=[...pages.values()].sort((a,b)=>(b.up||b.at)-(a.up||a.at));
+ $('dside').innerHTML=`<button data-act="pgback" ${P?'':'aria-current="page"'}>🗂️ <span>모든 페이지</span></button>${L.slice(0,100).map(p=>`<button data-act="pgopen" data-a="${esc(p.id)}" ${P?.id===p.id?'aria-current="page"':''}>${esc(p.icon||'📄')} <span>${esc(name(p))}</span></button>`).join('')}<button data-act="pgnew">＋ <span>새 페이지</span></button>`}
+function draw_(){const on=!!P;$('cal').hidden=on;$('npage').hidden=!on;side();if(!on)({cal:drawCal,feed:drawFeed,page:drawPages})[vw]()}
 
 /* ---------- 저장 ---------- */
 const status=t=>{const e=$('nst');if(e)e.textContent=t};
@@ -721,7 +788,7 @@ const blank=p=>!p.title.trim()&&!p.icon&&!p.tags.length&&!p.book&&p.blocks.every
 function touch(){if(!P)return;dirty=true;status('저장 중');clearTimeout(timer);timer=setTimeout(flush,700);const t=$('ntpl');if(t)t.hidden=!blank(P)}
 async function flush(){clearTimeout(timer);if(!P||!dirty||saving)return;if(isNew&&blank(P)){dirty=false;status('');return}
  const p=structuredClone({...P,up:Date.now()});if(new Blob([JSON.stringify(p)]).size>240000){status('한 페이지에 담을 수 있는 양을 넘어 저장하지 못했어요. 새 페이지로 나눠 주세요.');return}
- dirty=false;saving=true;pages.set(p.id,p);let ok=true;
+ dirty=false;saving=true;pages.set(p.id,p);side();let ok=true;
  try{await queue(()=>col().doc(p.id).set(p));if(P?.id===p.id){isNew=false;P.up=p.up}}
  catch(e){ok=false;if(P?.id===p.id){dirty=true;status(why(e))}else toast(why(e))}
  saving=false;if(!ok){timer=setTimeout(flush,8000);return}
@@ -733,7 +800,7 @@ function leave(){if(!P)return;if(dirty){const p=P;flush();if(isNew&&blank(p))pag
 function make(date){if(!can())return;leave();P={id:nid(),date,icon:'',title:'',tags:[],book:'',blocks:[nb()],files:[],at:Date.now(),up:0};isNew=true;enter();history.pushState(null,'','#diary-'+P.id);$('nti').focus()}
 function enter(){hist=[];redo=[];
  const bk=[...books.values()].sort((a,b)=>a.title.localeCompare(b.title,'ko'));
- $('npage').innerHTML=`<div class="nbar"><button data-act="pgback">‹ 달력</button><small class="mut" id="nst" role="status"></small><button data-act="pgdel">페이지 삭제</button></div>
+ $('npage').innerHTML=`<div class="nbar"><button data-act="pgback">‹ ${VW[vw]}</button><small class="mut" id="nst" role="status"></small><button data-act="pgdel">페이지 삭제</button></div>
  <div class="nb"><button id="nic"></button><textarea id="nti" rows="1" maxlength="200" placeholder="제목 없음" aria-label="제목">${esc(P.title)}</textarea>
  <div class="prop"><span>날짜</span><input type="date" id="ndt" value="${esc(P.date)}" aria-label="날짜"></div>
  <div class="prop"><span>태그</span><div class="tags" id="ntg"></div></div>
@@ -771,7 +838,7 @@ function render(i,o,o2){const num=[];let hide=99,h='';
  P.blocks.forEach((b,n)=>{b.d=Math.min(b.d||0,n?P.blocks[n-1].d+1:0);
   num.length=b.d+1;num[b.d]=b.k==='ol'?(num[b.d]||0)+1:0;if(b.d<=hide)hide=99;const off=hide<99;if(!off&&b.k==='tog'&&!b.o)hide=b.d;
   const mk=b.k==='ul'?`<span class="mk">${['•','◦','▪'][b.d%3]}</span>`:b.k==='ol'?`<span class="mk">${num[b.d]}.</span>`:b.k==='todo'?`<span class="mk"><input type="checkbox" ${b.c?'checked':''} aria-label="다 했어요"></span>`:b.k==='tog'?`<button class="mk" aria-expanded="${!!b.o}" aria-label="펼치기">▸</button>`:b.k==='call'?'<span class="mk">💡</span>':'';
-  const body=b.k==='hr'?'<hr class="ln">':b.k==='img'?`<img src="${esc(blob(b.f))}" alt="${esc(b.n||'사진')}">`:`${mk}<div class="tx ${txt(b)?'':'mt'}" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${KINDS.find(k=>k[0]===b.k)?.[1]||'글'}" data-ph="${esc(PH[b.k]||'')}" ${b.k==='code'?'spellcheck="false"':''}>${html(b.r||[])}</div>`;
+  const body=b.k==='hr'?'<hr class="ln">':b.k==='img'?`<img src="${esc(blob(b.f))}" alt="${esc(b.n||'사진')}">`:b.k==='vid'?vid(b.f):b.k==='file'?fileBox(b):`${mk}<div class="tx ${txt(b)?'':'mt'}" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${KINDS.find(k=>k[0]===b.k)?.[1]||'글'}" data-ph="${esc(PH[b.k]||'')}" ${b.k==='code'?'spellcheck="false"':''}>${html(b.r||[])}</div>`;
   h+=`<div class="bl k-${esc(b.k)} ${b.c?'done':''} ${b.o?'open':''} ${P.blocks.length===1?'only':''}" data-i="${esc(b.i)}" style="--d:${+b.d}" ${off?'hidden':''}><div class="hd"><button data-p tabindex="-1" aria-label="아래에 블록 추가" title="아래에 블록 추가">+</button><button data-g draggable="true" aria-label="블록 메뉴" title="끌어서 옮기기, 눌러서 메뉴 열기">⠿</button></div>${body}</div>`});
  $('nbl').innerHTML=h;if(i)focus(i,o??0,o2)}
 function focus(i,a,b=a){const e=tx(i);if(!e)return;e.focus({preventScroll:true});const p=n=>{let r=n,l;const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);while(l=w.nextNode()){if(r<=l.data.length)return[l,r];r-=l.data.length}l=w.currentNode;return l.nodeType===3?[l,l.data.length]:[e,0]};
@@ -789,7 +856,7 @@ function back(from,to){if(!from.length)return;to.push(state());const s=JSON.pars
 
 /* ---------- 블록 바꾸기 ---------- */
 function setKind(i,k){const n=pull(i),b=P.blocks[n];snap();
- if(k==='img'){$('nimg').dataset.i=i;$('nimg').value='';$('nimg').click();return}
+ if(UP.includes(k)){$('nimg').accept={img:'image/*',vid:'video/*',file:''}[k];$('nimg').dataset.i=i;$('nimg').value='';$('nimg').click();return}
  if(k==='hr'){const x=nb('p',[],b.d);if(txt(b)){P.blocks.splice(n+1,0,nb('hr',[],b.d),x)}else{b.k='hr';b.r=[];P.blocks.splice(n+1,0,x)}render(x.i,0);return touch()}
  b.k=k;delete b.c;if(k==='tog')b.o=true;else delete b.o;render(i,txt(b).length);touch()}
 function enterKey(){const s=sel();if(!s)return;const n=pull(s.i),b=P.blocks[n],r=b.r;snap();
@@ -819,7 +886,7 @@ function pop(a,items,{emo,head,slash}={}){const e=$('pop'),r=a.getBoundingClient
  const w=e.offsetWidth,h=e.offsetHeight,below=r.bottom+6+h<innerHeight||r.top<h;e.style.left=Math.max(8,Math.min(r.left,document.documentElement.clientWidth-w-8))+scrollX+'px';e.style.top=(below?r.bottom+6:r.top-h-6)+scrollY+'px'}
 function hop(v){const b=[...$('pop').querySelectorAll('[data-n]')];if(!b.length)return;M.n=(M.n+v+b.length)%b.length;b.forEach((x,n)=>x.setAttribute('aria-selected',n===M.n));b[M.n].scrollIntoView({block:'nearest'})}
 function choose(n){const x=M?.items[n];closePop();x?.f()}
-const kinds=(q='')=>KINDS.filter(k=>!q||norm(k.join(' ')).includes(norm(q))).filter(k=>k[0]!=='img'||assets);
+const kinds=(q='')=>KINDS.filter(k=>!q||norm(k.join(' ')).includes(norm(q))).filter(k=>!UP.includes(k[0])||assets);
 const line=k=>`<i>${esc(k[3])}</i>${k[1]}`;
 /* '/'로 부른 메뉴: 글자를 더 치면 좁혀진다 */
 function slash(){const s=sel();if(!s||s.a!==s.b)return M?.slash&&closePop();const b=P.blocks[at(s.i)],m=b.k!=='code'&&/(?:^|\s)\/([^\s/]{0,12})$/.exec(txt(b).slice(0,s.a));if(!m)return M?.slash&&closePop();
@@ -864,7 +931,7 @@ function soft(s){const n=pull(s.i),b=P.blocks[n];snap();b.r=norm_([...cut(b.r,0,
 function onBefore(e){if(!P||!e.target.closest('.tx'))return;const t=e.inputType;if(t==='insertParagraph'||t==='insertLineBreak'){e.preventDefault();const f=()=>{const s=sel();if(M)choose(M.n);else if(s)t==='insertLineBreak'?soft(s):enterKey()};e.isComposing?setTimeout(f):f()}
  else if(/^format/.test(t)){e.preventDefault();const f={formatBold:'b',formatItalic:'i',formatUnderline:'u',formatStrikeThrough:'s'}[t];if(f)mark(f)}
  else if(/^history/.test(t)){e.preventDefault();t==='historyUndo'?back(hist,redo):back(redo,hist)}else if(t==='insertFromDrop')e.preventDefault()}
-function onPaste(e){if(!e.target.closest('.tx'))return;e.preventDefault();const s=sel(),d=e.clipboardData,im=[...d.files].filter(f=>/^image\//.test(f.type));if(!s)return;if(im.length)return photos(im,s.i);
+function onPaste(e){if(!e.target.closest('.tx'))return;e.preventDefault();const s=sel(),d=e.clipboardData,im=[...d.files].filter(f=>/^image\//.test(f.type));if(!s)return;if(im.length)return photos(im,s.i);if(d.files.length&&!d.getData('text/plain'))return photos([...d.files],s.i);
  const t=d.getData('text/plain').replace(/\r\n?/g,'\n');if(!t)return;const n=pull(s.i),b=P.blocks[n];snap();
  if(b.k==='code'||!t.includes('\n')){b.r=norm_([...cut(b.r,0,s.a),{t,f:''},...cut(b.r,s.b)]);render(b.i,s.a+t.length);return touch()}
  const L=t.replace(/\n+$/,'').split('\n').filter(x=>x.trim()).slice(0,1000),tail=cut(b.r,s.b),out=[];
@@ -872,11 +939,11 @@ function onPaste(e){if(!e.target.closest('.tx'))return;e.preventDefault();const 
   out.push({...nb(k,x?[{t:x,f:''}]:[],b.d+(LIST.includes(k)?Math.min(w,5):0)),...(c?{c:1}:{})})});
  if(!out.length)return;b.r=cut(b.r,0,s.a);if(!txt(b)&&b.k==='p'){b.k=out[0].k;if(out[0].c)b.c=1;b.r=out.shift().r}else b.r=norm_([...b.r,...out.shift().r]);
  const z=out.at(-1)||b,o=txt(z).length;z.r=norm_([...z.r,...tail]);P.blocks.splice(n+1,0,...out);render(z.i,o);touch()}
-async function photos(fs,i){if(!assets)return toast('이 계정에는 사진을 올릴 권한이 없어요.');const p=P;toast('사진을 올리는 중이에요.');
- for(const f of fs){let r;try{const g=await shrink(f);r=await assets.upload(g,{type:g.type})}catch(e){toast(e?.code==='too_large'?'사진이 너무 커요. 32MB 아래로 줄여 주세요.':e?.code==='unsupported_type'?e.message:'사진을 올리지 못했어요. 잠시 뒤 다시 해 주세요.');return}
-  if(P!==p){assets.delete(r.id).catch(()=>{});return}
-  const n=pull(i)>=0?at(i):P.blocks.length-1;snap();(P.files??=[]).push(r.id);const b=P.blocks[n],g={...nb('img',[],b.d),f:r.id,n:f.name.slice(0,120)},x=nb('p',[],b.d);
-  if(b.k==='p'&&!txt(b))P.blocks.splice(n,1,g,x);else P.blocks.splice(n+1,0,g,x);render(x.i,0);i=x.i;touch()}toast('사진을 넣었어요.')}
+async function photos(fs,i){if(!assets)return toast('이 계정에는 파일을 올릴 권한이 없어요.');const p=P;toast('올리는 중이에요.');
+ for(const f of fs){let r;try{r=await intake(f)}catch(e){toast(oops(e));return}
+  const gone=()=>r.ids.forEach(i=>assets.delete(i).catch(()=>{}));if(P!==p)return gone();if(r.b.doc&&new Blob([JSON.stringify(P)+JSON.stringify(r.b)]).size>235000){gone();toast('한 페이지에 담을 수 있는 글의 양을 넘었어요. 새 페이지에 올려 주세요.');return}
+  const n=pull(i)>=0?at(i):P.blocks.length-1;snap();(P.files??=[]).push(...r.ids);const b=P.blocks[n],g={...r.b,d:b.d},x=nb('p',[],b.d);
+  if(b.k==='p'&&!txt(b))P.blocks.splice(n,1,g,x);else P.blocks.splice(n+1,0,g,x);render(x.i,0);i=x.i;touch()}toast('페이지에 넣었어요.')}
 
 /* ---------- 끌어서 옮기기 ---------- */
 let drag=null;
@@ -890,7 +957,7 @@ function wire(){const e=$('nbl'),h=$('npage');
   else if(x.target.matches('.k-todo .mk input')){pull(i);snap();P.blocks[n].c=x.target.checked?1:0;b.classList.toggle('done',x.target.checked);touch()}});
  h.addEventListener('dragstart',x=>{const g=x.target.closest?.('[data-g]');if(!g)return;drag=g.closest('.bl').dataset.i;x.dataTransfer.effectAllowed='move';x.dataTransfer.setData('text/x-block',drag);x.dataTransfer.setDragImage(g.closest('.bl'),0,0)});
  h.addEventListener('dragover',x=>{if(drag){x.preventDefault();over(x)}else if([...x.dataTransfer.types].includes('Files'))x.preventDefault()});
- h.addEventListener('drop',x=>{if(!P)return;if(!drag){const f=[...x.dataTransfer.files].filter(f=>/^image\//.test(f.type));if(x.dataTransfer.files.length)x.preventDefault();if(f.length)photos(f,x.target.closest?.('.bl')?.dataset.i||P.blocks.at(-1).i);return}
+ h.addEventListener('drop',x=>{if(!P)return;if(!drag){const f=[...x.dataTransfer.files];if(x.dataTransfer.files.length)x.preventDefault();if(f.length)photos(f,x.target.closest?.('.bl')?.dataset.i||P.blocks.at(-1).i);return}
   x.preventDefault();const t=over(x),f=at(drag);if(t){snap();const c=sub(f)-f,d0=P.blocks[f].d,to=P.blocks[t.n];let w=t.low?(to.k==='tog'&&!to.o?sub(t.n):t.n+1):t.n;const nd=t.low&&to.k==='tog'&&to.o?to.d+1:to.d,m=del(f,c);if(w>f)w-=c;m.forEach(b=>b.d+=nd-d0);P.blocks.splice(w,0,...m);render(drag,0);touch()}drag=null});
  h.addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.bl.at,.bl.atb').forEach(x=>x.classList.remove('at','atb'))});
  for(const m of[$('pop'),$('fmt')])m.addEventListener('mousedown',x=>x.preventDefault());
@@ -900,18 +967,20 @@ function wire(){const e=$('nbl'),h=$('npage');
  $('nimg').onchange=()=>{if(P)photos([...$('nimg').files],$('nimg').dataset.i)};
  addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()})}
 wire();
+$('cal').addEventListener('change',e=>{if(e.target.id==='dlib'){lib=e.target.checked;store.set('dlib',lib);draw_();$('dlib').focus()}});
 
 /* ---------- 틀과 버튼 ---------- */
 const TPL={day:['🌱','하루 기록',[['h2','오늘 한 일'],['todo',''],['h2','기억에 남는 일'],['p',''],['h2','내일 할 일'],['todo','']]],todo:['✏️','할 일',[['todo',''],['todo',''],['todo','']]],read:['📖','독서 기록',[['h2','읽은 부분'],['p',''],['h2','마음에 남은 문장'],['q',''],['h2','내 생각'],['p','']]]};
 Object.assign(A,{
  cmon(v){mon=+v?new Date(mon.getFullYear(),mon.getMonth()+ +v,1):new Date(new Date().getFullYear(),new Date().getMonth(),1);drawCal()},
- pgnew(d){make(d)},pgopen(i){location.hash='diary-'+i},pgback(){location.hash='diary'},
- pgmore(d){const a=[...pages.values()].filter(p=>p.date===d).sort((x,y)=>x.at-y.at);pop(document.querySelector(`[data-day="${d}"] .more`),a.map(p=>({h:`<i>${esc(p.icon||'📄')}</i>${esc(p.title||'제목 없음')}`,f:()=>A.pgopen(p.id)})),{head:nice(d)})},
+ dview(v){vw=v;fn=60;draw_();$('cal').querySelector(`[data-act=dview][data-a=${v}]`)?.focus({preventScroll:true})},dmore(){fn+=60;vw==='page'?drawRows():draw_()},dpost(){compose()},dsee(i){const p=pages.get(i);if(p)see(p)},dedit(i){F=null;$('form').close();A.pgopen(i)},dcar(v){const c=$('crow');c.scrollBy({left:+v*c.clientWidth,behavior:'smooth'})},
+ pgnew(d){make(d||ymd(new Date()))},pgopen(i){location.hash='diary-'+i},pgback(){location.hash='diary'},
+ pgmore(d){const a=items().filter(p=>p.date===d).sort((x,y)=>!!x.ev-!!y.ev||x.at-y.at);pop(document.querySelector(`[data-day="${d}"] .more`),a.map(x=>({h:`<i>${esc(x.icon)}</i>${esc(full(x))}`,f:()=>x.ev?A.open(x.id):A.pgopen(x.id)})),{head:nice(d)})},
  pgtpl(k){const[ic,t,b]=TPL[k];snap();P.icon=ic;P.title=P.title||t;$('nti').value=P.title;P.blocks=b.map(([k,t])=>nb(k,t?[{t,f:''}]:[]));icon();const f=P.blocks.find(b=>!txt(b));render(f.i,0);touch()},
- pgdel(){const p=P;if(!p)return;if(isNew&&blank(p))return A.pgback();ask('페이지 삭제',`‘${p.title||'제목 없음'}’ 페이지를 지웁니다. 넣은 사진도 함께 지워지고 되돌릴 수 없어요.`,'삭제',async()=>{clearTimeout(timer);dirty=false;P=null;pages.delete(p.id);
+ pgdel(){const p=P;if(!p)return;if(isNew&&blank(p))return A.pgback();ask('페이지 삭제',`‘${p.title||'제목 없음'}’ 페이지를 지웁니다. 넣은 사진과 파일도 함께 지워지고 되돌릴 수 없어요.`,'삭제',async()=>{clearTimeout(timer);dirty=false;P=null;pages.delete(p.id);
   try{await queue(()=>col().doc(p.id).delete());for(const f of p.files||[])assets?.delete(f).catch(()=>{});toast('페이지를 삭제했어요.')}catch(e){pages.set(p.id,p);toast(why(e))}A.pgback();draw_()})}});
-return{draw:draw_,flush,leave,
- /* 주소: #diary 는 달력, #diary-아이디 는 페이지 */
+return{draw:draw_,flush,leave,post,
+ /* 주소: #diary 는 목록, #diary-아이디 는 페이지 */
  route(id){if(!id){leave();draw_();return}if(P?.id===id)return draw_();if(!show(id)){draw_();if(loaded)history.replaceState(null,'','#diary')}},
  listen(fail){col().onSnapshot(s=>{const keep=P&&(dirty||saving||isNew)?P.id:null,mineNow=pages.get(keep);pages=new Map(s.docs.map(x=>[x.id,x.data()]));if(keep&&mineNow)pages.set(keep,mineNow);if(!s.metadata.fromCache)loaded=true;
    if(view!=='diary')return;const id=location.hash.split('-')[1];
