@@ -323,6 +323,12 @@ async function drop(b){books.delete(b.id);draw();
  try{await queue(async()=>{await pubBooks().doc(b.id).delete();await myBooks().doc(b.id).delete();if(prof.public)await pub().set(index())});
   for(const r of b.reports||[])for(const f of r.files)assets?.delete(f.id).catch(()=>{});return true}
  catch(e){books.set(b.id,b);draw();toast(why(e));return false}}
+/* 책과 그 안의 기록, 파일, 서재 이름을 지운다. 나의 기록과 포트폴리오는 건드리지 않는다. 남에게 보이는 사본부터 지운다 */
+async function wipeLib(){const bs=[...books.values()];
+ try{await queue(async()=>{await unpublish();for(let n=0;n<100;n++){const s=await myBooks().get();if(!s.docs.length)break;for(const d of s.docs)await myBooks().doc(d.id).delete()}await base().delete()})}
+ catch{toast('서재를 다 지우지 못했어요. 한 번 더 눌러 주세요.');return false}
+ prof={name:'내 서재',intro:'',public:false,isNew:true};books=new Map();draw();
+ for(const b of bs)for(const x of b.reports||[])for(const f of x.files||[])assets?.delete(f.id).catch(()=>{});return true}
 async function unpublish(){await pub().delete();const s=await pubBooks().get();for(const d of s.docs)await pubBooks().doc(d.id).delete()}
 async function saveProf(p){const old=prof;
  try{await queue(async()=>{
@@ -437,7 +443,7 @@ function form(kind,o={}){
  if(!can())return;if(['quotes','reviews','reports'].includes(kind)&&!books.size){toast('먼저 책을 올려 주세요.');kind='add';o={}}
  ctl?.abort();F={kind,...o};const x=o.id&&o.book?(books.get(o.book)?.[kind]||[]).find(i=>i.id===o.id)||{}:{};
  if(kind==='setting')dlg('서재 설정',`<label class="f">서재 이름<input id="f-name" required maxlength="40" value="${esc(prof.isNew?'':prof.name)}" placeholder="예: 창가의 서재"></label><label class="f">소개<textarea id="f-intro" maxlength="300" style="min-height:80px">${esc(prof.intro)}</textarea></label>
-  <label class="opt"><input type="radio" name="pub" id="f-priv" ${prof.public?'':'checked'}><span><strong>비공개</strong><br>나만 볼 수 있고 광장에서 검색되지 않아요.</span></label><label class="opt"><input type="radio" name="pub" id="f-pub" ${prof.public?'checked':''}><span><strong>공개</strong><br>${LOCAL?'저장한 뒤 광장에 올리거나 공개 주소를 보낼 수 있어요. 본 사람은 책, 명언, 서평, 공개 독후감의 제목과 꺼낸 글을 볼 수 있어요. 비공개 독후감은 담기지 않아요.':'책, 명언, 서평, 공개 독후감을 광장에 온 사람이 모두 볼 수 있어요. 비공개 독후감은 보이지 않아요.'}</span></label><button class="pri">저장</button>`);
+  <label class="opt"><input type="radio" name="pub" id="f-priv" ${prof.public?'':'checked'}><span><strong>비공개</strong><br>나만 볼 수 있고 광장에서 검색되지 않아요.</span></label><label class="opt"><input type="radio" name="pub" id="f-pub" ${prof.public?'checked':''}><span><strong>공개</strong><br>${LOCAL?'저장하면 광장에 올라가요. 온 사람은 책, 명언, 서평, 공개 독후감의 제목과 꺼낸 글을 볼 수 있어요. 비공개 독후감은 담기지 않아요.':'책, 명언, 서평, 공개 독후감을 광장에 온 사람이 모두 볼 수 있어요. 비공개 독후감은 보이지 않아요.'}</span></label><button class="pri">저장</button>${prof.isNew&&!books.size?'':'<button type="button" class="txt" data-act="wipe">서재 삭제</button>'}`);
  if(kind==='quotes')dlg(o.id?'명언 고치기':'명언 쓰기',`${o.id?'':bsel(o.book)}<label class="f">명언<textarea id="f-text" required maxlength="2000">${esc(x.text)}</textarea></label><label class="f">쪽수<input id="f-page" inputmode="numeric" maxlength="12" value="${esc(x.page)}"></label>${dIn(x)}<label class="f">떠오른 생각<textarea id="f-note" maxlength="2000" style="min-height:80px">${esc(x.note)}</textarea></label><button class="pri">저장</button>`);
  if(kind==='reviews')dlg(o.id?'서평 고치기':'서평 쓰기',`${o.id?'':bsel(o.book)}<label class="f">제목<input id="f-title" maxlength="120" value="${esc(x.title)}"></label>${dIn(x)}<label class="f">서평<textarea id="f-text" required maxlength="20000" style="min-height:260px">${esc(x.text)}</textarea></label><button class="pri">저장</button>`);
  if(kind==='reports'&&o.id)dlg('독후감 제목·날짜 고치기',`<label class="f">제목<input id="f-title" maxlength="120" value="${esc(x.title)}"></label>${dIn(x)}<button class="pri">저장</button>`);
@@ -599,13 +605,13 @@ const wordView=d=>{const n=d.b.reduce((a,x)=>a+(x.r||[]).reduce((c,y)=>c+y.t.len
   h+=x.k==='g'?`<img loading="lazy" src="${esc(blob(x.i))}" alt="글 속 그림">`:x.k==='h'?`<h4>${t}</h4>`:x.k==='l'?`<li>${t}</li>`:`<p class="t">${t}</p>`}
  return`<details class="word" ${n<=800?'open':''}><summary>${esc(d.name)} · ${n.toLocaleString()}자</summary>${h}${u?'</ul>':''}</details>`};
 async function submit(){
- if(F.kind==='share')return copyLink();
+ if(F.kind==='share')return copyLink();if(F.kind==='ghkey')return ghSave();
  if(F.kind==='dpost')return Diary.post();if(F.kind==='dsee')return;
  if(F.kind==='kkey'){const k=$('f-key').value.trim(),b=$('ff').querySelector('.pri');fe();b.disabled=true;try{if(k)await kakao({title:'코스모스'},k);store.set('kakao',k);F=null;$('form').close();toast(k?'서점 검색을 연결했어요.':'연결을 끊었어요.')}catch(e){b.disabled=false;fe(e?.status===401||e?.status===403?'키가 맞지 않아요. REST API 키인지 확인해 주세요.':'카카오에 닿지 못했어요. 잠시 뒤 다시 해 주세요.')}return}
  const k=F.kind,btns=$('ff').querySelectorAll('button');fe();const lock=v=>btns.forEach(b=>b.disabled=v);
  const done=m=>{F=null;$('form').close();toast(m)};
  if(k==='setting'){lock(true);const p={name:$('f-name').value.trim(),intro:$('f-intro').value.trim(),public:$('f-pub').checked};if(!p.name){lock(false);return fe('서재 이름을 적어 주세요.')}
-  if(await saveProf(p)){if(LOCAL&&p.public)await share();else if(LOCAL&&NET.has(store.get('sid','')))await takedown();else done(p.public?'서재를 광장에 공개했어요.':'비공개 서재로 저장했어요.')}else lock(false);return}
+  if(await saveProf(p)){if(LOCAL&&p.public)await putUp();else if(onNet())await putDown();else done(p.public?'서재를 광장에 공개했어요.':'비공개 서재로 저장했어요.')}else lock(false);return}
  if(k==='add'||k==='upgrade'){
   if(F.man==null)return lookup();
   const d=F.man?getInfo():{...F.found[F.c]};d.isbn=isbnOf(d.isbn);if(d.isbn&&!isbnOk(d.isbn))return fe('ISBN 숫자가 맞지 않아요. 모르면 비워 두세요.');
@@ -657,16 +663,39 @@ const summary=v=>({id:v.id,name:v.name,intro:v.intro,count:v.books.length,net:tr
 const mix=()=>{const me=store.get('sid','');shelves=[...[...NET.values()].filter(x=>x.v.id!==me).map(x=>summary(x.v)),...LS.filter(s=>!NET.has(s.id))]};
 async function loadNet(){if(!LOCAL)return;try{const r=await fetch('shelves/index.json',{cache:'no-cache'});if(!r.ok)throw 0;const L=(await r.json()).filter(x=>/^s[a-z0-9]{6,40}$/.test(x?.id)&&Number.isFinite(x.u)).sort((a,b)=>b.u-a.u).slice(0,100),m=new Map();
   await Promise.all(L.map(async x=>{const o=NET.get(x.id);if(o?.u===x.u)return m.set(x.id,o);try{const q=await fetch(`shelves/${x.id}.txt?v=${x.u}`);if(!q.ok)return;const raw=(await q.text()).trim(),v=await readLink(raw);if(v.id===x.id)m.set(x.id,{u:x.u,raw,v})}catch{}}));
-  NET=new Map(L.filter(x=>m.has(x.id)).map(x=>[x.id,m.get(x.id)]));netOk=true;mix();draw();upState()}catch{}}
+  NET=new Map(L.filter(x=>m.has(x.id)).map(x=>[x.id,m.get(x.id)]));netOk=true;mix();draw();await upState()}catch{}}
 /* 내 서재가 광장에 올라가 있는지: none, same(지금 모습), old(바뀐 뒤 다시 올리지 않음) */
 let UP='';const bare=v=>JSON.stringify({...v,u:0});
 async function unraw(raw){const b=Uint8Array.from(atob(raw.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));return JSON.parse(await new Response(pipe(b,new DecompressionStream('gzip'))).text())}
 async function upState(){if(!LOCAL||!netOk||!profReady||!ready)return;const o=NET.get(store.get('sid',''));let n='none';if(o)try{n=bare(await unraw(o.raw))===bare(JSON.parse(JSON.stringify(await shelfData())))?'same':'old'}catch{n='old'}if(n!==UP){UP=n;if(view==='library'&&!guest)drawLib()}}
 let ask_=0;function watchNet(){const end=Date.now()+6*6e4,was=JSON.stringify([...NET].map(([k,x])=>[k,x.u])),n=++ask_;(async function go_(){await new Promise(r=>setTimeout(r,12000));if(n!==ask_)return;await loadNet();if(JSON.stringify([...NET].map(([k,x])=>[k,x.u]))!==was)return toast(prof.public?'광장에 서재가 올라갔어요.':'광장에서 서재를 내렸어요.');if(Date.now()<end)go_()})()}
-async function takedown(){F={kind:'net'};dlg('광장에서 서재 내리기',`<p>서재는 비공개로 바꿨지만 광장에는 아직 남아 있어요. 아래 단추로 GitHub을 열고 초록색 단추를 누르면 1~2분 뒤 광장에서 사라져요.</p><a class="btn yel" data-act="sent" target="_blank" rel="noopener" href="${esc(issue('서재 비공개','아래 글은 그대로 두고 초록색 단추를 눌러 주세요.\n\ngyoyang-shelf-off:'+store.get('sid','')))}">GitHub에서 내리기</a><small class="mut">GitHub의 지난 기록에는 남을 수 있어요.</small>`);$('form').querySelector('[data-act=fclose]').textContent='닫기'}
+async function takedown(){F={kind:'net'};dlg('광장에서 서재 내리기',`<p>광장에는 서재가 아직 남아 있어요. 아래 단추로 GitHub을 열고 초록색 단추를 누르면 1~2분 뒤 광장에서 사라져요.</p><a class="btn yel" data-act="sent" target="_blank" rel="noopener" href="${esc(issue('서재 비공개','아래 글은 그대로 두고 초록색 단추를 눌러 주세요.\n\ngyoyang-shelf-off:'+store.get('sid','')))}">GitHub에서 내리기</a><small class="mut">GitHub의 지난 기록에는 남을 수 있어요.</small>`);$('form').querySelector('[data-act=fclose]').textContent='닫기'}
 async function share(){const v=await shelfData(),pk_=await packShelf(v),l=location.href.split('#')[0]+'#s='+pk_,long=pk_.length>5500,body='아래 글은 그대로 두고 초록색 단추를 눌러 주세요.\n\ngyoyang-shelf:'+pk_;F={kind:'share',body};
- dlg('서재 공개하기',`<section class="pubx"><strong>광장에 올리기</strong>${body.length>65000?'<p>서재에 담긴 글이 너무 많아 광장에는 올릴 수 없어요. 아래 공개 주소를 써 주세요.</p>':`<p>주소를 보내지 않아도 다른 기기와 다른 사람의 광장에 내 서재가 보여요. ${UP==='same'?'지금 모습 그대로 이미 올라가 있어요.':UP==='old'?'올린 뒤에 바뀐 내용이 있어요. 다시 올리면 새 모습으로 바뀌어요.':''}</p><ol><li>${long?'아래 단추를 누르면 서재 내용이 복사되고 GitHub이 열려요. 본문 칸에 붙여 넣어요.':'아래 단추를 누르면 GitHub이 열려요.'}</li><li>초록색 단추(Create 또는 Submit new issue)를 눌러요. 1~2분 뒤 광장에 보여요.</li></ol><a class="btn yel" data-act="sent" data-a="${long?'copy':''}" target="_blank" rel="noopener" href="${esc(issue('서재 공개',long?'':body))}">${UP==='old'||UP==='same'?'GitHub에서 다시 올리기':'GitHub에서 올리기'}</a><small class="mut">책, 명언, 서평, 공개 독후감의 제목과 글이 누구에게나 보이고 GitHub의 지난 기록에도 남아요. 비공개 독후감과 나의 기록은 담기지 않아요. 지금은 이 저장소의 주인과 함께 관리하는 GitHub 계정만 올릴 수 있어요.</small>`}</section><strong>주소로 보내기</strong><p>이 주소를 받은 사람은 로그인 없이 내 서재를 볼 수 있어요. 열어 본 서재는 그 사람의 광장에도 보이고 검색돼요.</p><label class="f">공개 주소<input id="f-link" readonly value="${esc(l)}"></label><button>주소 복사</button>${l.length>8000?`<p><strong>주소가 ${l.length.toLocaleString()}자로 길어요.</strong> 메신저에서 잘릴 수 있으니 메일이나 문서로 보내 주세요.</p>`:''}<small class="mut">주소에는 지금 서재의 모습이 담겨요. 기록을 바꾸면 주소를 새로 보내 주세요. 비공개 독후감과 독후감의 사진과 원본 파일은 담기지 않아요. 비공개로 바꿔도 이미 보낸 주소는 계속 열려요.</small>`)}
+ dlg('서재 공개하기',`<section class="pubx"><strong>광장에 올리기</strong>${ghk()?`<p>자동으로 올라가요. 책과 기록을 바꾸면 몇 분 안에 광장에도 반영돼요.${UP==='same'?' 지금 모습 그대로 올라가 있어요.':''}</p><div class="row"><button type="button" class="yel" data-act="upnow">지금 바로 올리기</button><button type="button" class="txt" data-act="ghkey">GitHub 연결 바꾸기</button></div>`:body.length>65000?'<p>서재에 담긴 글이 너무 많아 광장에는 올릴 수 없어요. 아래 공개 주소를 써 주세요.</p>':`<p>주소를 보내지 않아도 다른 기기와 다른 사람의 광장에 내 서재가 보여요. ${UP==='same'?'지금 모습 그대로 이미 올라가 있어요.':UP==='old'?'올린 뒤에 바뀐 내용이 있어요. 다시 올리면 새 모습으로 바뀌어요.':''}</p><ol><li>${long?'아래 단추를 누르면 서재 내용이 복사되고 GitHub이 열려요. 본문 칸에 붙여 넣어요.':'아래 단추를 누르면 GitHub이 열려요.'}</li><li>초록색 단추(Create 또는 Submit new issue)를 눌러요. 1~2분 뒤 광장에 보여요.</li></ol><a class="btn yel" data-act="sent" data-a="${long?'copy':''}" target="_blank" rel="noopener" href="${esc(issue('서재 공개',long?'':body))}">${UP==='old'||UP==='same'?'GitHub에서 다시 올리기':'GitHub에서 올리기'}</a><small class="mut">책, 명언, 서평, 공개 독후감의 제목과 글이 누구에게나 보이고 GitHub의 지난 기록에도 남아요. 비공개 독후감과 나의 기록은 담기지 않아요. 지금은 이 저장소의 주인과 함께 관리하는 GitHub 계정만 올릴 수 있어요.</small><button type="button" data-act="ghkey">앞으로 자동으로 올리기</button>`}</section><strong>주소로 보내기</strong><p>이 주소를 받은 사람은 로그인 없이 내 서재를 볼 수 있어요. 열어 본 서재는 그 사람의 광장에도 보이고 검색돼요.</p><label class="f">공개 주소<input id="f-link" readonly value="${esc(l)}"></label><button>주소 복사</button>${l.length>8000?`<p><strong>주소가 ${l.length.toLocaleString()}자로 길어요.</strong> 메신저에서 잘릴 수 있으니 메일이나 문서로 보내 주세요.</p>`:''}<small class="mut">주소에는 지금 서재의 모습이 담겨요. 기록을 바꾸면 주소를 새로 보내 주세요. 비공개 독후감과 독후감의 사진과 원본 파일은 담기지 않아요. 비공개로 바꿔도 이미 보낸 주소는 계속 열려요.</small>`)}
 async function copyLink(){const i=$('f-link');i.select();let y=true;try{await navigator.clipboard.writeText(i.value)}catch{y=document.execCommand('copy')}toast(y?'공개 주소를 복사했어요.':'복사하지 못했어요. 주소를 길게 눌러 복사해 주세요.')}
+/* ---------- 광장에 자동으로 올리기 ---------- */
+const ghk=()=>LOCAL?store.get('github',''):'',[OWN,REPN]=REPO.split('/').slice(-2);
+async function gh(path,k,body){let x;try{x=await fetch('https://api.github.com/repos/'+OWN+'/'+REPN+path,{method:body?'POST':'GET',cache:'no-store',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+k},body:body&&JSON.stringify(body)})}catch{throw{status:0}}if(!x.ok)throw{status:x.status};return x.json()}
+const mark=v=>{const t=bare(JSON.parse(JSON.stringify(v)));let h=7;for(let i=0;i<t.length;i++)h=Math.imul(h,31)+t.charCodeAt(i)|0;return t.length+'.'+h};
+const sentH=()=>store.get('sent',{h:'off'}).h;
+/* 방금 올려서 아직 광장에 안 보이는 서재도 올라간 것으로 본다 */
+const onNet=()=>LOCAL&&(NET.has(store.get('sid',''))||!!ghk()&&sentH()!=='off');
+async function autoPut(on){let h='off',body='gyoyang-shelf-off:'+store.get('sid','');
+ if(on){const v=await shelfData();h=mark(v);body='gyoyang-shelf:'+await packShelf(v);if(body.length>65000)throw{own:'서재에 담긴 글이 너무 많아 광장에는 올릴 수 없어요. 공개 주소로 보내 주세요.'}}
+ await gh('/issues',ghk(),{title:on?'서재 공개':'서재 비공개',body});store.set('sent',{h,t:Date.now()});watchNet()}
+async function publish(on){clearTimeout(syT);try{await autoPut(on);if($('form').open&&F?.kind!=='ask')$('form').close();toast(on?'광장에 올리고 있어요. 1~2분 뒤 모든 기기에서 보여요.':'광장에서 내리고 있어요. 1~2분 뒤 사라져요.')}
+ catch(e){if([401,403,404,410].includes(e?.status)){ghDlg();fe('GitHub 연결이 끊겼거나 권한이 맞지 않아요. 키를 새로 만들어 붙여 넣어 주세요.')}else toast(e?.own||'GitHub에 닿지 못했어요.',e?.own?'공개 주소 보기':'다시 하기',()=>e?.own?share():publish(on))}}
+const putUp=()=>ghk()?publish(true):ghDlg(),putDown=()=>ghk()?publish(false):takedown();
+/* 바뀐 내용은 잠잠해진 뒤 한꺼번에 올린다. 같은 내용을 두 번 보내지 않고, 보낸 뒤 5분은 쉰다 */
+let syT,sy1=true;function sync(ms){if(!ghk())return;clearTimeout(syT);syT=setTimeout(async()=>{if(!ready||!profReady)return;await loadNet();if(!netOk)return;
+  if(prof.public?UP==='same':!onNet())return;const s=store.get('sent',null),h=prof.public?mark(await shelfData()):'off';if(s?.h===h)return;
+  const w=s?3e5-(Date.now()-s.t):0;if(w>0)return sync(w+1000);autoPut(prof.public).catch(()=>{})},ms??(sy1?4000:45000));sy1=false}
+function ghDlg(){F={kind:'ghkey'};const u='https://github.com/settings/personal-access-tokens/new?'+new URLSearchParams({name:'gyoyang-library',description:'교양이의 서재를 광장에 자동으로 올리는 키',target_name:OWN,expires_in:'366',issues:'write'});
+ dlg('광장에 자동으로 올리기',`<p>이 브라우저를 GitHub에 <strong>한 번만</strong> 연결하면, 공개로 바꾸는 순간 광장에 올라가고 바뀐 내용과 비공개도 알아서 반영돼요.</p><ol style="margin:0;padding-left:22px"><li><strong>${esc(OWN)}</strong> 계정으로 GitHub에 로그인하고 <a href="${esc(u)}" target="_blank" rel="noopener">키 만들기</a>를 열어요. 이름과 권한은 미리 채워져 있어요.</li><li>Repository access에서 <strong>Only select repositories</strong>를 누르고 <strong>${esc(REPN)}</strong>만 골라요.</li><li>맨 아래 <strong>Generate token</strong>을 누르고, 나온 키를 복사해 아래에 붙여 넣어요.</li></ol><label class="f">GitHub 키<input id="f-gh" type="password" autocomplete="off" maxlength="300" value="${esc(ghk())}"></label><small class="mut">키는 이 브라우저에만 저장되고 GitHub에만 보내요. 1년 뒤에는 새로 만들어야 해요. 비우고 저장하면 연결이 끊겨요.</small><button class="pri">연결하기</button>${prof.public?'<button type="button" data-act="share">이번만 직접 올리기</button>':''}`)}
+async function ghSave(){const k=$('f-gh').value.trim(),b=$('ff').querySelector('.pri');fe();if(!k){store.set('github','');F=null;$('form').close();draw();return toast('연결을 끊었어요.')}
+ if(!/^(github_pat|gh[a-z])_\w+$/.test(k))return fe('GitHub 키가 아니에요. github_pat_ 로 시작하는 글자를 모두 붙여 넣어 주세요.');b.disabled=true;
+ try{const x=await gh('',k);if(!x.permissions?.push)throw{status:403};store.set('github',k);F=null;$('form').close();draw();if(prof.public&&UP!=='same')await publish(true);else if(!prof.public&&onNet())await publish(false);else toast('연결했어요. 이제 공개로 바꾸면 바로 광장에 올라가요.')}
+ catch(e){b.disabled=false;fe(e?.status===0?'GitHub에 닿지 못했어요. 잠시 뒤 다시 해 주세요.':'키가 맞지 않아요. '+OWN+' 계정에서 만들었는지 확인해 주세요.')}}
 /* 받은 주소는 남이 만든 자료이므로 정해진 항목만 글자와 숫자로 바꿔 받는다 */
 async function readLink(s){
  const rd=pipe(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),new DecompressionStream('gzip')).getReader(),a=[];let n=0;
@@ -688,13 +717,20 @@ async function openLink(s){history.replaceState(null,'','#plaza');
 /* ---------- 이동과 클릭 ---------- */
 function resetPlaza(){clearTimeout(rt);R=null;pk='all';cat='';pn=30;$('pq').value='';for(const b of $('pseg').querySelectorAll('[data-act=pk]'))b.setAttribute('aria-pressed',b.dataset.a==='all');$('street').scrollLeft=0;requestAnimationFrame(()=>scrollTo(0,0))}
 /* 한 번 연 포트폴리오는 다른 메뉴에 다녀와도 쓰던 그대로 둔다 */
-const PF='https://claude.ai/artifact/FGt2hLooBvsGWJr2woWNsY';let pfOn=false;
+let pfOn=false;
 /* 앱의 아래 메뉴가 늘 보이도록 남은 화면 높이에 맞춘다 */
-const fitPf=()=>{if(view==='portfolio')$('pfb').style.height=Math.max(480,innerHeight-$('pfb').getBoundingClientRect().top-scrollY)+'px'};addEventListener('resize',fitPf);
+const fitPf=()=>{if(view==='portfolio')$('pfb').style.height=Math.max(480,innerHeight-$('pfb').getBoundingClientRect().top-scrollY)+'px'};addEventListener('resize',fitPf);{const o=new ResizeObserver(fitPf);o.observe($('top'));o.observe(document.querySelector('.pfh'))}
 async function openPf(){scrollTo(0,0);fitPf();if(pfOn)return;pfOn=true;const box=$('pfb');if(LOCAL){const f=document.createElement('iframe');f.title='포트폴리오';f.src='portfolio/?in=library';f.allow='fullscreen';box.replaceChildren(f);return}
+ /* app.txt는 portfolio/index.html과 같은 글이다. 클로드는 html 파일에 자기 코드를 끼워 넣으므로 txt로 받는다.
+  클로드에서는 서재의 저장소와 계정을 그대로 물려준다. 포트폴리오가 따로 연결하거나 로그인하지 않는다 */
  box.innerHTML='<div class="wrap"><p>포트폴리오를 여는 중이에요.</p></div>';
- try{const e=await window.claude.use('embed');await e.render(box,{server:'Artifacts',tool:'render_artifact',input:{slug:PF,input:{in:'library'}}})}
- catch{pfOn=false;box.innerHTML=`<div class="wrap"><p>여기에 띄우지 못했어요. <a href="${PF}" target="_blank" rel="noopener">포트폴리오 열기</a></p></div>`}}
+ try{const q=await fetch('portfolio/app.txt');if(!q.ok)throw 0;const h=await q.text();window.pfKit=pfKit();const f=document.createElement('iframe');f.title='포트폴리오';f.allow='fullscreen';f.srcdoc=h.replace('<head>','<head><script>window.claude=parent.pfKit<\/script>');box.replaceChildren(f)}
+ catch{pfOn=false;box.innerHTML='<div class="wrap"><p>포트폴리오를 열지 못했어요. 새로고침한 뒤 다시 눌러 주세요.</p></div>'}}
+const pfKit=()=>{const ref=r=>({id:r.id,set:v=>r.set(JSON.parse(JSON.stringify(v))),delete:()=>r.delete(),onSnapshot:(f,e)=>r.onSnapshot(f,e)}),use=n=>window.claude.use(n);
+ return{inLibrary:true,async use(n){if(n==='user')return use(n);
+  if(n==='db'){const d=await use(n);return d&&{doc:p=>ref(d.doc(p)),collection:p=>({doc:i=>ref(d.collection(p).doc(i||nid())),onSnapshot:(f,e)=>d.collection(p).onSnapshot(f,e)})}}
+  if(n==='assets'){const a=await use(n);return a&&{upload:(b,o)=>a.upload(new Blob([b],{type:o.type}),{type:o.type}),delete:i=>a.delete(i)}}
+  return null}}};
 function go(v){if(v==='plaza'&&view!=='plaza')resetPlaza();view=v;if(v!=='diary')Diary.leave();for(const s of['plaza','library','classic','diary','portfolio'])$(s).hidden=s!==v;document.querySelectorAll('#top nav a').forEach(a=>{const on=a.hash==='#'+v&&!(v==='library'&&guest);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});draw();if(v==='classic')paint();if(v==='portfolio')openPf()}
 function route(){const h=location.hash.slice(1);if(LOCAL&&h.startsWith('s='))openLink(h.slice(2));const[t,sub]=h.split('-'),v=['plaza','library','classic','diary','portfolio'].includes(t)?t:'plaza';if(guest){guest.off?.();guest=null}go(v);if(v==='diary')Diary.route(sub)}
 $('botb').hidden=!LOCAL;
@@ -717,12 +753,14 @@ const A={
   if(!x.priv)return put(true).then(k=>{if(k)toast('이 독후감을 비공개로 바꿨어요.'+(LOCAL&&prof.public?' 이미 보낸 주소에는 남아 있어요.':''))});
   ask('독후감 공개하기',LOCAL?'서재 공개 주소에 이 독후감의 제목과 글이 담겨요. 사진과 원본 파일은 담기지 않아요.':'서재가 공개일 때 광장에 온 사람이 이 독후감과 올린 파일을 볼 수 있어요.','공개하기',async()=>{if(!await put(false))return;
    if(!prof.public)toast('독후감을 공개로 바꿨어요. 서재도 공개해야 보여요.','서재 공개하기',()=>{if($('book').open)$('book').close();A.openLib()});
-   else if(LOCAL)toast('독후감을 공개했어요. 광장에 다시 올려야 보여요.','광장에 올리기',share);else toast('이 독후감을 공개했어요.')})},
+   else if(ghk())toast('독후감을 공개했어요. 잠시 뒤 광장에도 반영돼요.');else if(LOCAL)toast('독후감을 공개했어요. 광장에 다시 올려야 보여요.','광장에 올리기',share);else toast('이 독후감을 공개했어요.')})},
  pk(a){pk=a;pn=30;for(const b of $('pseg').querySelectorAll('[data-act=pk]'))b.setAttribute('aria-pressed',b.dataset.a===a);draw()},
- share(){if(can())share()},down(){if(can())takedown()},sent(k){if(k==='copy')navigator.clipboard?.writeText(F.body).catch(()=>toast('복사하지 못했어요. 다시 눌러 주세요.'));watchNet()},
+ wipe(){if(!can())return;const n=k=>[...books.values()].reduce((a,b)=>a+(b[k]||[]).length,0);
+  ask('서재 삭제하기',`책 ${books.size}권, 명언 ${n('quotes')}개, 서평 ${n('reviews')}개, 독후감 ${n('reports')}개와 올린 파일, 서재 이름이 모두 지워지고 되돌릴 수 없어요. 광장에서도 내려가요. 나의 기록에 직접 쓴 글과 포트폴리오는 남아요.`,'서재 삭제',async()=>{const up=onNet();if(await wipeLib()){toast('서재를 삭제했어요.');if(up)putDown()}})},
+ share(){if(can())share()},upnow(){if(can())publish(true)},ghkey(){if(can())ghDlg()},down(){if(can())putDown()},sent(k){if(k==='copy')navigator.clipboard?.writeText(F.body).catch(()=>toast('복사하지 못했어요. 다시 눌러 주세요.'));watchNet()},
  openLib(){if(!can())return;if(prof.isNew){form('setting');$('f-pub').checked=true;return}
-  ask('서재 공개하기',LOCAL?'다음 화면에서 광장에 올리면 책, 명언, 서평, 공개 독후감의 제목과 글을 누구나 볼 수 있어요. 비공개 독후감과 나의 기록은 담기지 않아요.':'책, 명언, 서평, 공개 독후감을 광장에 온 사람이 모두 볼 수 있어요. 비공개 독후감은 보이지 않아요.','공개하기',async()=>{if(await saveProf({name:prof.name,intro:prof.intro,public:true})){if(LOCAL)share();else toast('서재를 광장에 공개했어요.')}})},
- async hideLib(){if(can()&&await saveProf({name:prof.name,intro:prof.intro,public:false}))LOCAL&&NET.has(store.get('sid',''))?takedown():toast(LOCAL?'비공개 서재로 바꿨어요. 이미 보낸 주소는 계속 열려요.':'비공개 서재로 바꿨어요.')},forget(){const id=guest.id;A.plaza();queue(async()=>{const c=db.doc('shelves/'+id);for(const d of(await c.collection('books').get()).docs)await c.collection('books').doc(d.id).delete();await c.delete()}).then(()=>toast('내 광장에서 뺐어요.'),e=>toast(why(e)))},
+  ask('서재 공개하기',LOCAL?'광장에 올라가 책, 명언, 서평, 공개 독후감의 제목과 글을 누구나 볼 수 있고 GitHub의 지난 기록에도 남아요. 비공개 독후감과 나의 기록은 담기지 않아요.':'책, 명언, 서평, 공개 독후감을 광장에 온 사람이 모두 볼 수 있어요. 비공개 독후감은 보이지 않아요.','공개하기',async()=>{if(await saveProf({name:prof.name,intro:prof.intro,public:true})){if(LOCAL)putUp();else toast('서재를 광장에 공개했어요.')}})},
+ async hideLib(){if(can()&&await saveProf({name:prof.name,intro:prof.intro,public:false}))onNet()?putDown():toast(LOCAL?'비공개 서재로 바꿨어요. 이미 보낸 주소는 계속 열려요.':'비공개 서재로 바꿨어요.')},forget(){const id=guest.id;A.plaza();queue(async()=>{const c=db.doc('shelves/'+id);for(const d of(await c.collection('books').get()).docs)await c.collection('books').doc(d.id).delete();await c.delete()}).then(()=>toast('내 광장에서 뺐어요.'),e=>toast(why(e)))},
  golib(){guest=null;location.hash='library';go('library');scrollTo(0,0)},plaza(){if(location.hash!=='#plaza')location.hash='plaza';route();scrollTo(0,0)},visit,
  setting(){form('setting')},add(a){form('add',{q:a||''})},tab(a){tab=a;draw()},stf(a){stf=a;draw()},ladd(){form(tab==='books'?'add':tab)},
  open:openBook,close(){$('book').close()},fclose(){$('form').close()},lookup,stop(){ctl?.abort()},manual(){ctl?.abort();$('s-out').innerHTML='';endForm(true)},
@@ -745,7 +783,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 $('pf').onsubmit=e=>{e.preventDefault();pn=30;dbFind(true);openPlaza();$('pres').scrollIntoView({block:'start'})};$('pq').oninput=()=>{pn=30;dbFind();openPlaza()};$('lq').oninput=drawLib;
 $('lsort').value=store.get('sort','new');$('lsort').onchange=()=>{store.set('sort',$('lsort').value);drawLib()};
 $('form').addEventListener('submit',e=>{e.preventDefault();if(!F)return;if(F.kind==='ask'){const f=F.fn;F=null;$('form').close();f()}else submit()});
-$('form').addEventListener('close',()=>{ctl?.abort();ctl=null;F=null;$('form').innerHTML=''});$('book').addEventListener('close',()=>{cur=null});
+$('form').addEventListener('close',()=>{if($('form').open)return;ctl?.abort();ctl=null;F=null;$('form').innerHTML=''});$('book').addEventListener('close',()=>{cur=null});
 
 /* ---------- 나의 기록: 달력과 노션처럼 블록을 쌓는 페이지. 내 계정의 비공개 자리(profile/pages)에만 저장한다 ---------- */
 const Diary=(()=>{
@@ -1125,7 +1163,7 @@ fetch('plaza-books.json').then(r=>r.json()).then(x=>{CAT=x;if(view==='plaza')dra
  let checked=false;
  base().onSnapshot(s=>{if(s.exists)prof={intro:'',...s.data(),isNew:false};if(!s.metadata.fromCache){profReady=true;
    if(!checked){checked=true;if(!prof.public)queue(async()=>{if((await pub().get()).exists||!(await pubBooks().limit(1).get()).empty)await unpublish()}).catch(()=>{})}restore()}draw()},fail);
- myBooks().onSnapshot(s=>{books=new Map(s.docs.map(x=>[x.id,x.data()]));if(!s.metadata.fromCache){ready=true;clearTimeout(slow)}draw();restore()},fail);
+ myBooks().onSnapshot(s=>{books=new Map(s.docs.map(x=>[x.id,x.data()]));if(!s.metadata.fromCache){ready=true;clearTimeout(slow)}draw();restore();sync()},fail);
  Diary.listen(fail);loadNet();
 })();
 }

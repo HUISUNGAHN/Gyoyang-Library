@@ -187,7 +187,7 @@ const nowName={d:'오늘',w:'이번 주',m:'이번 달',y:'올해'},prevName={d:
 
 /* ---------- 상태 ---------- */
 const S={goals:new Map,recs:[],set:null,ready:false,off:'',view:'home',p:'d',k:null,sp:'d',cat:'',n:40};
-const DLOOK='a';let db=null,assets=null,base='local',embedded=new URLSearchParams(location.search).get('in')=='library',byGoal=new Map,sheet=null,busy=false;
+const DLOOK='a';let db=null,assets=null,base='local',embedded=new URLSearchParams(location.search).get('in')=='library'||!!window.claude?.inLibrary,byGoal=new Map,sheet=null,busy=false;
 const look=()=>S.set?.look||(()=>{try{return localStorage.pfLook}catch{}})()||DLOOK;
 const listOf=n=>db.collection(`${base}/lists/${n}`),docOf=n=>db.doc(n.includes('/')?`${base}/lists/${n}`:`${base}/${n}`);
 const goal=(p,k,i)=>S.goals.get(`${p}_${k}_${i}`);
@@ -287,7 +287,7 @@ const closeSheet=()=>{if(busy)return;const its=sheet?.items||[];if(!sheet?.saved
 dlg.addEventListener('cancel',e=>{e.preventDefault();closeSheet()});
 const catSel=v=>`<label>분류<select id="f-cat">${CATS.map(c=>`<option ${c==v?'selected':''}>${c}</option>`).join('')}</select></label>`;
 const looks=v=>`<div class="looks">${[['a','따뜻한 노트북','스티커 같은 큰 버튼'],['b','클린 대시보드','달성률을 한눈에'],['c','에디토리얼','사진과 기록이 주인공']].map(([l,t,s])=>`<button type="button" data-act="look" data-l="${l}" aria-pressed="${l==v}"><span class="mini look-${l}"><b>${{a:'나의 오늘',b:'목표 현황',c:'나의<br>성장 기록'}[l]}</b><div><s></s><s></s></div><div><s></s><s></s></div></span><span><b style="display:block">${t}</b>${s}</span></button>`).join('')}</div>`;
-const openSettings=first=>open(`<form class="sheet" data-form="settings">${head(first?'포트폴리오를 시작해요':'설정')}<label>이름<input id="f-name" maxlength="12" placeholder="예: 지우" value="${esc(S.set?.name)}" autocomplete="off"></label><div class="lab">모습 고르기${looks(look())}</div>${first?'<p class="sub">이름과 모습은 언제든 설정에서 바꿀 수 있어요.</p>':''}<p class="err" id="f-err" role="alert"></p><button class="btn main">${first?'시작하기':'저장'}</button></form>`,{kind:'settings',look:look(),old:look(),args:[first]});
+const openSettings=first=>open(`<form class="sheet" data-form="settings">${head(first?'포트폴리오를 시작해요':'설정')}${embedded?'':`<label>이름<input id="f-name" maxlength="12" placeholder="예: 지우" value="${esc(S.set?.name)}" autocomplete="off"></label>`}<div class="lab">모습 고르기${looks(look())}</div>${first?'<p class="sub">이름과 모습은 언제든 설정에서 바꿀 수 있어요.</p>':''}<p class="err" id="f-err" role="alert"></p><button class="btn main">${first?'시작하기':'저장'}</button></form>`,{kind:'settings',look:look(),old:look(),args:[first]});
 const openGoal=(p,k,i)=>{const g=goal(p,k,i);open(`<form class="sheet" data-form="goal">${head(`${P[p]} 목표 ${i+1}`)}<p class="sub">${label(p,k)}</p><label>무엇을 이루고 싶나요?<input id="f-title" maxlength="60" required value="${esc(g?.title)}" placeholder="${{d:'예: 영어 단어 10개 외우기',w:'예: 책 한 권 읽기',m:'예: 피아노 한 곡 완성하기',y:'예: 책 24권 읽기'}[p]}" autocomplete="off"></label>${catSel(g?.cat)}<label>몇 번 인증하면 달성인가요?<input id="f-target" type="number" inputmode="numeric" min="1" max="366" required value="${g?.target||1}"></label><p class="err" id="f-err" role="alert"></p><button class="btn main">저장</button>${g?'<button type="button" class="btn warn" data-act="delgoal">이 목표 지우기</button>':''}</form>`,{kind:'goal',p,k,i,uid:g?.uid,args:[p,k,i]})};
 const upBox=`<div class="lab">사진, 동영상, 파일<div class="pick">${[['photo','사진','image/*'],['video','동영상','video/*'],['file','파일','.pdf,.txt,.md,.csv,.json,application/pdf,text/plain']].map(([k,t,a])=>`<button type="button" class="btn" data-act="pick" data-t="${k}">${ic(k)}${t}</button><input type="file" id="pick-${k}" ${LOCAL&&k=='file'?'':`accept="${a}"`} multiple hidden>`).join('')}</div><div class="up" id="f-up"></div><small>${LOCAL?'사진과 파일은 이 브라우저에만 저장돼요.':'파일은 PDF와 글 파일(txt, md, csv)을 올릴 수 있어요.'} 한 개에 32MB까지이고, 더 큰 동영상은 자동으로 줄여요.</small></div>`;
 const openProof=(p,k,i)=>{const g=goal(p,k,i);if(!g)return openGoal(p,k,i);const t=startOf('d'),e=lastDay(p,k),d=t<k?k:t>e?e:t;
@@ -335,7 +335,7 @@ const filesOf=its=>its.map(({id,name,type,size})=>({id,name,type,size}));
 const err=m=>{const e=$('#f-err');if(e){e.textContent=m;e.scrollIntoView({block:'nearest'})}};
 const val=i=>$('#f-'+i)?.value.trim()??'';
 const saves={
- async settings(){const l=sheet.look;await docOf('settings').set({name:val('name'),look:l});S.set={name:val('name'),look:l};try{localStorage.pfLook=l}catch{}},
+ async settings(){const l=sheet.look,name=$('#f-name')?val('name'):S.set?.name||'';await docOf('settings').set({name,look:l});S.set={name,look:l};try{localStorage.pfLook=l}catch{}},
  async goal(){const{p,k,i,uid}=sheet,t=val('title');if(!t)throw fail('목표를 적어 주세요.');await docOf(`goals/${p}_${k}_${i}`).set({p,k,i,uid:uid||crypto.randomUUID(),title:t,cat:val('cat'),target:Math.min(366,Math.max(1,parseInt(val('target'))||1))})},
  async proof(){const{p,k,g,items}=sheet;if(!items.length)throw fail('사진, 동영상, 파일 가운데 하나는 올려야 인증돼요.');if(!assets)throw fail('지금은 파일을 올릴 수 없어요. 클로드에 로그인한 뒤 다시 열어 주세요.');if(!await uploadAll())throw fail('올리지 못한 파일이 있어요. 빼거나 다시 눌러 주세요.');
   sheet.ref??=listOf('records').doc();await sheet.ref.set({goal:g.uid,p,k,title:g.title,cat:g.cat||'',memo:val('memo'),date:val('date'),at:Date.now(),files:filesOf(items)})},
@@ -381,7 +381,7 @@ const start=async kept=>{Object.assign(S,kept.s||{});const h=location.hash.slice
  const got=new Set,late=setTimeout(()=>{S.off='연결이 늦어지고 있어요. 보이는 내용이 최신이 아닐 수 있어요.';draw()},10000);
  const sub=(name,q,fn)=>q.onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)got.add(name);if(got.size==3&&!S.ready){clearTimeout(late);S.off='';S.ready=true;index();draw();
    if(kept.sheet&&can()){const k=kept.sheet;({settings:openSettings,goal:openGoal,proof:openProof,rec:openRec})[k.kind]?.(...k.args);for(const[i,v]of k.v)if($('#'+i))$('#'+i).value=v}
-   else if(!S.set&&can())openSettings(true)}
+   else if(!S.set&&can()&&!embedded)openSettings(true)}
   else{index();if(!document.hidden&&!(sheet?.kind=='settings'))draw()}},e=>{clearTimeout(late);S.off=why(e);draw()});
  const valid=x=>x&&/^\d{4}-\d\d-\d\d$/.test(x);
  sub('g',listOf('goals'),s=>S.goals=new Map(s.docs.map(d=>[d.id,d.data()]).filter(([,g])=>P[g.p]&&valid(g.k))));
