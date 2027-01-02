@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>포트폴리오</title>
-<meta name="claude:search" content="목표를 세우고 인증하며 성장을 기록하는 한국어 포트폴리오 앱. 일간·주간·월간·연간 목표를 3가지씩 세우고 사진, 동영상, 파일을 올려 인증하면 달성률이 계산되고 성장기록 타임라인에 쌓인다. 따뜻한 노트북, 클린 대시보드, 에디토리얼 세 가지 모습 중에서 고른다. Goal tracker, habit tracker, growth journal.">
+<meta name="claude:search" content="목표를 세우고 인증하며 성장을 기록하는 한국어 포트폴리오 앱. 일간·주간·월간·연간 목표를 5가지씩 세우고 사진, 동영상, 파일을 올려 인증하면 달성률이 계산되고 성장기록 타임라인에 쌓인다. 할일 모드에서는 할일을 끝없이 적고 체크하며 사진, 동영상, 파일을 붙인다. 따뜻한 노트북, 클린 대시보드, 에디토리얼 세 가지 모습 중에서 고른다. Goal tracker, habit tracker, growth journal.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
@@ -63,6 +63,7 @@ nav [aria-current]{color:var(--link);font-weight:700}
 [data-look=b] .chk span{border-color:#9CA3AF}
 .ok .chk span{background:var(--done);border-color:var(--ink)}
 [data-look=b] .ok .chk span,[data-look=c] .ok .chk span{color:#fff;border-color:var(--done)}
+.tt{display:block;width:100%;border:0;background:none;text-align:left;padding:6px 0;min-height:44px}.todo{align-items:flex-start}.todo>.grow{display:grid;gap:8px}.todo .tt b{padding-top:3px}
 .chk svg{width:18px;height:18px;stroke-width:3.5}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .seg button,.chip{min-height:44px;border-radius:var(--rb);border:var(--edge);background:var(--card);padding:0 14px}
@@ -186,18 +187,20 @@ const label=(p,k)=>{const x=dt(k);return p=='d'?`${x.getFullYear()}.${md(k)} (${
 const nowName={d:'오늘',w:'이번 주',m:'이번 달',y:'올해'},prevName={d:'지난번',w:'지난번',m:'지난번',y:'지난번'};
 
 /* ---------- 상태 ---------- */
-const S={goals:new Map,recs:[],set:null,ready:false,off:'',view:'home',p:'d',k:null,sp:'d',cat:'',n:40};
+const S={goals:new Map,recs:[],all:[],todos:[],todo:false,dn:20,set:null,ready:false,off:'',view:'home',p:'d',k:null,sp:'d',cat:'',n:40};
 const DLOOK='a';let db=null,assets=null,base='local',embedded=new URLSearchParams(location.search).get('in')=='library'||!!window.claude?.inLibrary,byGoal=new Map,sheet=null,busy=false;
 const look=()=>S.set?.look||(()=>{try{return localStorage.pfLook}catch{}})()||DLOOK;
 const listOf=n=>db.collection(`${base}/lists/${n}`),docOf=n=>db.doc(n.includes('/')?`${base}/lists/${n}`:`${base}/${n}`);
 const goal=(p,k,i)=>S.goals.get(`${p}_${k}_${i}`);
 const proofs=g=>g&&byGoal.get(g.uid)||[];
 const pct=g=>g?Math.min(1,proofs(g).length/(g.target||1)):0;
-const three=(p,k)=>[0,1,2].map(i=>goal(p,k,i));
-const rate=(p,k)=>Math.round(three(p,k).reduce((a,g)=>a+pct(g),0)/3*100);
+const nOf=(p,k)=>lastDay(p,k)<'2027-01-02'&&!goal(p,k,3)&&!goal(p,k,4)?3:5,idx=(p,k)=>[...Array(nOf(p,k)).keys()];
+const three=(p,k)=>idx(p,k).map(i=>goal(p,k,i));
+const rate=(p,k)=>Math.round(three(p,k).reduce((a,g)=>a+pct(g),0)/nOf(p,k)*100);
 const doneN=(p,k)=>three(p,k).filter(g=>pct(g)>=1).length;
 const has=(p,k)=>three(p,k).some(Boolean);
 const streak=()=>{const days=new Set(S.recs.filter(r=>r.goal).map(r=>r.date));let k=startOf('d'),n=0;if(!days.has(k))k=shift('d',k,-1);while(days.has(k)){n++;k=shift('d',k,-1)}return n};
+const left=()=>S.todos.filter(t=>!t.done).length;
 const who=()=>S.set?.name?S.set.name+'의':'나의';
 const can=()=>S.ready&&db;
 
@@ -209,50 +212,57 @@ const kind=t=>/^image\//.test(t)?'photo':/^video\//.test(t)?'video':'file';
 const face=(src,f)=>{const k=kind(f.type);return k=='photo'?`<img src="${src}" alt="" loading="lazy">`:k=='video'?`<video src="${src}#t=0.1" preload="metadata" muted playsinline></video><em>${ic('play')}</em>`:`<span class="doc">${ic('file')}<br>${esc(f.name)}</span>`};
 const thumbs=(r,max=9)=>{const fs=(r.files||[]).filter(f=>okId(f.id));return fs.length?`<div class="ths">${fs.slice(0,max).map(f=>`<button class="th" data-act="view" data-rec="${esc(r.id)}" data-f="${esc(f.id)}" aria-label="${esc(f.name)} 크게 보기">${face(url(f.id),f)}</button>`).join('')}</div>`:''};
 const tag=c=>c?`<span class="tag t${Math.max(0,CATS.indexOf(c))}">${esc(c)}</span>`:'';
-const goalRow=(p,k,i)=>{const g=goal(p,k,i);if(!g)return `<div class="goal"><button class="chk" data-act="goal" data-p="${p}" data-k="${k}" data-i="${i}" aria-label="목표 ${i+1} 세우기" ${can()?'':'disabled'}><span>${ic('plus')}</span></button><span class="grow sub">목표 ${i+1}을 세워 주세요</span></div>`;
+const goalRow=(p,k,i)=>{const g=goal(p,k,i);if(!g)return `<div class="goal"><button class="chk" data-act="goal" data-p="${p}" data-k="${k}" data-i="${i}" aria-label="목표 ${i+1} 세우기" ${can()?'':'disabled'}><span>${ic('plus')}</span></button><span class="grow sub">목표 ${i+1} 세우기</span></div>`;
  const n=proofs(g).length,ok=pct(g)>=1;return `<div class="goal ${ok?'ok':''}"><button class="chk" data-act="proof" data-p="${p}" data-k="${k}" data-i="${i}" aria-label="${esc(g.title)} 인증하기" ${can()?'':'disabled'}><span>${ok?ic('check'):''}</span></button><span class="grow"><b>${esc(g.title)}</b>${g.target>1?`<small>인증 ${n} / ${g.target}회</small>`:''}</span>${tag(g.cat)}</div>`};
-const today=()=>{const k=startOf('d');return `<div>${[0,1,2].map(i=>goalRow('d',k,i)).join('')}</div>`};
-const recItem=r=>{const x=dt(r.date);return `<article class="tl"><div class="d"><b>${pad(x.getDate())}</b><small>${x.getMonth()+1}월</small></div><div class="c"><div class="row wrap">${tag(r.cat)}${r.goal?`<small>${P[r.p]||''} 목표 인증</small>`:''}</div><h3>${esc(r.title)}</h3><div class="lead">${thumbs(r)}</div>${r.memo?`<p>${esc(r.memo)}</p>`:''}${can()?`<button class="link" data-act="rec" data-rec="${esc(r.id)}">고치기</button>`:''}</div></article>`};
+const today=()=>{const k=startOf('d');return `<div>${idx('d',k).map(i=>goalRow('d',k,i)).join('')}</div><button class="link" data-act="todo">할일 모드${left()?` · 남은 할일 ${left()}개`:''}</button>`};
+const recItem=r=>{const x=dt(r.date);return `<article class="tl"><div class="d"><b>${pad(x.getDate())}</b><small>${x.getMonth()+1}월</small></div><div class="c"><div class="row wrap">${tag(r.cat)}${r.goal?`<small>${P[r.p]||''} 목표 인증</small>`:r.todo?'<small>끝낸 할일</small>':''}</div><h3>${esc(r.title)}</h3><div class="lead">${thumbs(r)}</div>${r.memo?`<p>${esc(r.memo)}</p>`:''}${can()?`<button class="link" ${r.todo?`data-act="tedit" data-t="${esc(r.todo)}"`:`data-act="rec" data-rec="${esc(r.id)}"`}>고치기</button>`:''}</div></article>`};
 const settingsBtn=`<button class="btn ic" data-act="settings" aria-label="설정과 모습 바꾸기">${ic('gear')}</button>`;
-const recent=n=>S.recs.length?S.recs.slice(0,n).map(recItem).join(''):`<p class="empty">아직 기록이 없어요. 목표를 인증하면 여기에 차곡차곡 쌓여요.</p>`;
-const cheer=()=>{const k=startOf('d'),n=doneN('d',k);return !has('d',k)?'오늘 이룰 목표 3가지를 세워 보세요.':n==3?'오늘 목표를 모두 이뤘어요!':n==2?'하나만 더 하면 오늘 목표 달성!':'사진, 동영상, 파일로 인증해 보세요.'};
+const recent=n=>S.all.length?S.all.slice(0,n).map(recItem).join(''):`<p class="empty">아직 기록이 없어요. 목표를 인증하면 여기에 차곡차곡 쌓여요.</p>`;
+const cheer=()=>{const k=startOf('d'),n=doneN('d',k);return !has('d',k)?'오늘 이룰 목표 5가지를 세워 보세요.':n==5?'오늘 목표를 모두 이뤘어요!':n==4?'하나만 더 하면 오늘 목표 달성!':'사진, 동영상, 파일로 인증해 보세요.'};
 
 /* ---------- 홈: 모습마다 다른 배치 ---------- */
 const homeA=()=>{const k=startOf('d'),d=new Date,st=streak(),c={w:'#D9ECFF',m:'#CDF1E4',y:'#F6D9F0'};
  return `<header class="row sp"><div><span class="sub">${label('d',k)}</span><h1>${esc(who())} 오늘</h1></div><div class="row" style="gap:8px">${st?`<span class="sticker"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">${I.star}</svg>${st}일 연속</span>`:''}${settingsBtn}</div></header>
- <div class="two"><div class="col"><section class="card" style="background:#FF8A6B"><div class="row sp"><h2>오늘 할 일</h2><span style="font-size:22px">${doneN('d',k)} / 3 완료</span></div>${bar(rate('d',k))}<span>${cheer()}</span></section><section class="card" style="padding-block:8px">${today()}</section></div>
- <div class="col">${['w','m','y'].map(p=>{const q=startOf(p);return `<button class="tile" data-act="open" data-p="${p}" style="background:${c[p]}"><span class="row sp"><span>${nowName[p]} 목표</span><span style="font-size:20px">${rate(p,q)}%</span></span>${bar(rate(p,q))}<span class="sub" style="color:var(--ink)">${has(p,q)?`3가지 중 ${doneN(p,q)}가지를 이뤘어요`:'아직 목표가 없어요. 눌러서 세워 보세요'}</span></button>`}).join('')}</div></div>
+ <div class="two"><div class="col"><section class="card" style="background:#FF8A6B"><div class="row sp"><h2>오늘의 목표</h2><span style="font-size:22px">${doneN('d',k)} / ${nOf('d',k)} 완료</span></div>${bar(rate('d',k))}<span>${cheer()}</span></section><section class="card" style="padding-block:8px">${today()}</section></div>
+ <div class="col">${['w','m','y'].map(p=>{const q=startOf(p);return `<button class="tile" data-act="open" data-p="${p}" style="background:${c[p]}"><span class="row sp"><span>${nowName[p]} 목표</span><span style="font-size:20px">${rate(p,q)}%</span></span>${bar(rate(p,q))}<span class="sub" style="color:var(--ink)">${has(p,q)?`${nOf(p,q)}가지 중 ${doneN(p,q)}가지를 이뤘어요`:'아직 목표가 없어요. 눌러서 세워 보세요'}</span></button>`}).join('')}</div></div>
  <h2 style="margin-top:8px">최근 성장기록</h2><div>${recent(3)}</div>`};
 const ring=v=>`<div class="ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="34" fill="none" stroke="#EEF0F4" stroke-width="9"/>${v?`<circle cx="42" cy="42" r="34" fill="none" stroke="#4F46E5" stroke-width="9" stroke-linecap="round" stroke-dasharray="${v*2.136} 213.6" transform="rotate(-90 42 42)"/>`:''}</svg><b>${v}%</b></div>`;
 const cols=(p,keys,h,name)=>`<div class="cols" style="--h:${h}px">${keys.map(k=>{const on=has(p,k),v=rate(p,k),now=k==startOf(p);return `<div class="${on?'':'no'} ${now?'now':''}" title="${label(p,k)}: ${on?v+'%':'목표 없음'}">${on?`<span>${v}</span>`:''}<i style="${on?`height:${v*.6}%`:''}"></i><span>${name(k)}</span></div>`}).join('')}</div>`;
 const homeB=()=>{const k=startOf('d'),w=startOf('w'),days=[...Array(7)].map((_,i)=>shift('d',w,i)),nm=S.set?.name;
  const dr=days.filter(x=>x<=k&&has('d',x)),avg=dr.length?Math.round(dr.reduce((a,x)=>a+rate('d',x),0)/dr.length):0;
  return `<header class="row sp"><div class="row"><div class="av">${esc(nm?[...nm][0]:'나')}</div><div><small>${label('d',k)}</small><h1 style="font-size:20px">${esc(who())} 목표 현황</h1></div></div>${settingsBtn}</header>
- <div class="two"><div class="col"><section class="card"><div class="row">${ring(rate('d',k))}<div><small>오늘 달성률</small><h2>목표 3개 중 ${doneN('d',k)}개 완료</h2><small>이번 주 하루 평균 ${avg}%</small></div></div>${cols('d',days,96,x=>WD[dt(x).getDay()])}</section>
+ <div class="two"><div class="col"><section class="card"><div class="row">${ring(rate('d',k))}<div><small>오늘 달성률</small><h2>목표 ${nOf('d',k)}개 중 ${doneN('d',k)}개 완료</h2><small>이번 주 하루 평균 ${avg}%</small></div></div>${cols('d',days,96,x=>WD[dt(x).getDay()])}</section>
  <section class="card"><div class="row sp"><h2>기간별 달성률</h2><button class="link" data-act="go" data-v="rate">전체 보기</button></div>${['w','m','y'].map(p=>{const v=rate(p,startOf(p));return `<div class="row"><span style="width:60px">${nowName[p]}</span><div class="grow">${bar(v)}</div><small style="width:42px;text-align:right">${v}%</small></div>`}).join('')}</section></div>
  <div class="col"><section class="card"><div class="row sp"><h2>오늘의 목표</h2><button class="link" data-act="open" data-p="d">목표 관리</button></div>${today()}</section>
- <div class="row" style="align-items:stretch"><section class="card grow"><small>연속 인증</small><span class="big" style="font-size:28px">${streak()}<small> 일</small></span></section><section class="card grow"><small>쌓인 성장기록</small><span class="big" style="font-size:28px">${S.recs.length}<small> 건</small></span></section></div></div></div>
+ <div class="row" style="align-items:stretch"><section class="card grow"><small>연속 인증</small><span class="big" style="font-size:28px">${streak()}<small> 일</small></span></section><section class="card grow"><small>쌓인 성장기록</small><span class="big" style="font-size:28px">${S.all.length}<small> 건</small></span></section></div></div></div>
  <section class="card"><h2>최근 활동</h2><div>${recent(3)}</div></section>`};
 const season=()=>{const m=new Date().getMonth()+1;return new Date().getFullYear()+' '+(m<3||m==12?'겨울':m<6?'봄':m<9?'여름':'가을')};
 const homeC=()=>`<header class="row sp" style="align-items:flex-start"><div><div class="kick">PORTFOLIO · ${season()}</div><h1 style="margin-top:6px">${esc(who())}<br>성장 기록</h1></div>${settingsBtn}</header>
  <div class="figs">${PS.map(p=>`<button data-act="open" data-p="${p}"><b>${rate(p,startOf(p))}%</b><small>${nowName[p]}</small></button>`).join('')}</div>
- <div class="two" style="gap:32px"><section class="col"><h2>오늘의 목표 3가지</h2>${today()}</section><section class="col"><div class="row sp"><h2>타임라인</h2><button class="link" data-act="go" data-v="records">전체 ${S.recs.length}</button></div><div>${recent(5)}</div></section></div>`;
+ <div class="two" style="gap:32px"><section class="col"><h2>오늘의 목표 5가지</h2>${today()}</section><section class="col"><div class="row sp"><h2>타임라인</h2><button class="link" data-act="go" data-v="records">전체 ${S.all.length}</button></div><div>${recent(5)}</div></section></div>`;
 
 /* ---------- 목표 ---------- */
-const goalsView=()=>{const p=S.p,cur=startOf(p),k=S.k||cur,fut=k>cur;let last=null;if(!has(p,k)){const ks=[...S.goals.values()].filter(g=>g.p==p&&g.k<k).map(g=>g.k).sort();last=ks.at(-1)}
- return `<header class="row sp"><h1>목표</h1>${settingsBtn}</header>${seg('p',p)}
+const todoBtn=()=>`<button class="btn" data-act="todo" aria-pressed="${S.todo}">${ic(S.todo?'flag':'check')}${S.todo?'목표로 돌아가기':'할일 모드'}</button>`;
+const todoRow=t=>{const f=thumbs({id:'todo:'+t.id,files:t.files});return `<div class="goal todo ${t.done?'ok':''}"><button class="chk" data-act="tcheck" data-t="${esc(t.id)}" role="checkbox" aria-checked="${!!t.done}" aria-label="${esc(t.t)}" ${can()?'':'disabled'}><span>${t.done?ic('check'):''}</span></button><div class="grow"><button class="tt" data-act="tedit" data-t="${esc(t.id)}"><b>${esc(t.t)}</b>${t.done?`<small>${md(ymd(new Date(t.done)))} 완료</small>`:''}</button>${f}</div><button class="btn ic" data-act="tedit" data-t="${esc(t.id)}" aria-label="${esc(t.t)}에 사진, 동영상, 파일 올리기">${ic('photo')}</button></div>`};
+const todoView=()=>{const a=S.todos.filter(t=>!t.done).reverse(),b=S.todos.filter(t=>t.done).sort((x,y)=>y.done-x.done);
+ return `<header class="row sp wrap"><h1>할일</h1><div class="row" style="gap:8px">${todoBtn()}${settingsBtn}</div></header>
+ <form id="td" class="row" style="gap:8px"><input id="td-new" class="grow" maxlength="200" placeholder="할일을 적고 추가를 누르세요" aria-label="새 할일" autocomplete="off" enterkeyhint="done"><button class="btn main" ${can()?'':'disabled'}>${ic('plus')}추가</button></form>
+ <section class="card"><div class="row sp"><h2>남은 할일</h2><span>${a.length}개</span></div><div>${a.map(todoRow).join('')||`<p class="sub">${b.length?'할일을 모두 끝냈어요!':'할일은 몇 개든 적을 수 있어요. 사진, 동영상, 파일도 붙일 수 있어요.'}</p>`}</div></section>
+ ${b.length?`<section class="card"><div class="row sp"><h2>끝낸 할일</h2><span>${b.length}개</span></div><div>${b.slice(0,S.dn).map(todoRow).join('')}</div>${b.length>S.dn?`<button class="btn" data-act="tmore">더 보기 (${b.length-S.dn}개 남음)</button>`:''}</section>`:''}`};
+const goalsView=()=>{if(S.todo)return todoView();const p=S.p,cur=startOf(p),k=S.k||cur,fut=k>cur;let last=null;if(!has(p,k)){const ks=[...S.goals.values()].filter(g=>g.p==p&&g.k<k).map(g=>g.k).sort();last=ks.at(-1)}
+ return `<header class="row sp wrap"><h1>목표</h1><div class="row" style="gap:8px">${todoBtn()}${settingsBtn}</div></header>${seg('p',p)}
  <div class="row sp"><button class="btn ic" data-act="move" data-n="-1" aria-label="이전">${ic('left')}</button><div style="text-align:center"><h2>${label(p,k)}</h2>${k==cur?`<small>${nowName[p]}</small>`:`<button class="link" data-act="now">${nowName[p]}로 돌아가기</button>`}</div><button class="btn ic" data-act="move" data-n="1" aria-label="다음">${ic('right')}</button></div>
- <section class="card" ${look()=='a'?'style="background:#FF8A6B"':''}><div class="row sp"><div><span>${P[p]} 달성률</span><div class="big">${rate(p,k)}%</div></div><span>3가지 중 ${doneN(p,k)}가지 완료</span></div>${bar(rate(p,k))}</section>
+ <section class="card" ${look()=='a'?'style="background:#FF8A6B"':''}><div class="row sp"><div><span>${P[p]} 달성률</span><div class="big">${rate(p,k)}%</div></div><span>${nOf(p,k)}가지 중 ${doneN(p,k)}가지 완료</span></div>${bar(rate(p,k))}</section>
  ${last&&can()?`<button class="btn" data-act="copy" data-from="${last}">${prevName[p]} 목표 그대로 가져오기 (${label(p,last)})</button>`:''}
- ${[0,1,2].map(i=>{const g=goal(p,k,i);if(!g)return `<button class="empty" data-act="goal" data-p="${p}" data-k="${k}" data-i="${i}" ${can()?'':'disabled'}>${ic('plus')}${P[p]} 목표 ${i+1} 세우기</button>`;
+ ${idx(p,k).map(i=>{const g=goal(p,k,i);if(!g)return `<button class="empty" data-act="goal" data-p="${p}" data-k="${k}" data-i="${i}" ${can()?'':'disabled'}>${ic('plus')}${P[p]} 목표 ${i+1} 세우기</button>`;
  const rs=proofs(g),v=Math.round(pct(g)*100);return `<section class="card"><div class="row sp" style="align-items:flex-start"><div class="grow"><div class="row" style="gap:8px"><small>목표 ${i+1}</small>${tag(g.cat)}</div><h2 style="font-size:20px">${esc(g.title)}</h2></div>${can()?`<button class="btn ic" data-act="goal" data-p="${p}" data-k="${k}" data-i="${i}" aria-label="목표 고치기">${ic('pen')}</button>`:''}</div>
  <div class="row"><div class="grow">${bar(v)}</div><span>${v}%</span></div><div class="row sp wrap"><small>인증 ${rs.length} / ${g.target}회${v>=100?' · 달성!':''}</small>${can()&&!fut?`<button class="btn ${v<100?'main':''}" data-act="proof" data-p="${p}" data-k="${k}" data-i="${i}">${ic('photo')}${v<100?'인증하기':'더 인증하기'}</button>`:''}</div>${rs.length?`<div class="ths">${rs.map(r=>thumbs(r)).join('')}</div>`:''}</section>`}).join('')}`};
 const seg=(key,v)=>`<div class="seg" role="group" aria-label="기간">${PS.map(p=>`<button data-act="seg" data-key="${key}" data-p="${p}" aria-pressed="${p==v}">${P[p]}</button>`).join('')}</div>`;
 
 /* ---------- 성장기록 ---------- */
-const recordsView=()=>{const fs=['목표 인증','직접 쓴 기록',...CATS],t=r=>!S.cat||(S.cat==fs[0]?r.goal:S.cat==fs[1]?!r.goal:r.cat==S.cat),list=S.recs.filter(t);let y='';
+const recordsView=()=>{const fs=['목표 인증','직접 쓴 기록','끝낸 할일',...CATS],t=r=>!S.cat||(S.cat==fs[0]?r.goal:S.cat==fs[1]?!r.goal&&!r.todo:S.cat==fs[2]?r.todo:r.cat==S.cat),list=S.all.filter(t);let y='';
  return `<header class="row sp"><h1>성장기록</h1><div class="row" style="gap:8px">${can()?`<button class="btn main" data-act="rec">${ic('pen')}기록 쓰기</button>`:''}${settingsBtn}</div></header>
- <div class="chips">${['',...fs].map(c=>`<button class="chip" data-act="cat" data-c="${c}" aria-pressed="${c==S.cat}">${c||'전체'} ${c==''?S.recs.length:''}</button>`).join('')}</div>
+ <div class="chips">${['',...fs].map(c=>`<button class="chip" data-act="cat" data-c="${c}" aria-pressed="${c==S.cat}">${c||'전체'} ${c==''?S.all.length:''}</button>`).join('')}</div>
  <div style="margin-top:8px">${list.slice(0,S.n).map(r=>{const m=label('m',startOf('m',dt(r.date))),h=m!=y?`<h2 style="margin:4px 0 14px">${m}</h2>`:'';y=m;return h+recItem(r)}).join('')||`<p class="empty">${S.cat?'이 종류의 기록은 아직 없어요.':'첫 성장기록을 남겨 보세요. 목표를 인증해도 자동으로 쌓여요.'}</p>`}</div>
  ${list.length>S.n?`<button class="btn" data-act="more">기록 더 보기 (${list.length-S.n}건 남음)</button>`:''}`};
 
@@ -263,7 +273,7 @@ const rateView=()=>{const p=S.sp,cur=startOf(p),n={d:7,w:8,m:6,y:4}[p],keys=[...
  <div class="two"><section class="card">${PS.map(q=>{const v=rate(q,startOf(q));return `<div><div class="row sp"><span>${nowName[q]}</span><h2>${v}%</h2></div>${bar(v)}</div>`}).join('')}</section>
  <section class="card">${seg('sp',p)}<div><small>최근 ${{d:'7일',w:'8주',m:'6개월',y:'4년'}[p]} 평균</small><div class="big">${on.length?avg+'%':'-'}</div></div>${cols(p,keys,150,nm)}<small>막대 위 숫자는 달성률(%)이고, 점선은 목표를 세우지 않은 때예요. 평균에서는 빠져요.</small></section></div>
  <section class="card"><h2>지난 목표 돌아보기</h2><div>${on.slice().reverse().map(k=>`<div class="goal"><div class="grow"><b style="text-decoration:none">${label(p,k)}</b><small>${three(p,k).filter(Boolean).map(g=>esc(g.title)+(pct(g)>=1?' (완료)':'')).join(', ')}</small></div><span>${rate(p,k)}%</span><button class="btn ic" data-act="jump" data-p="${p}" data-k="${k}" aria-label="${label(p,k)} 목표 보기">${ic('right')}</button></div>`).join('')||'<p class="sub">목표를 세우면 여기에서 돌아볼 수 있어요.</p>'}</div></section>
- <p class="sub">달성률은 목표 3가지의 평균이에요. 목표마다 정한 인증 횟수를 채우면 100%가 되고, 비어 있는 목표는 0%로 계산해요.</p>`};
+ <p class="sub">달성률은 목표 5가지의 평균이에요. 목표마다 정한 인증 횟수를 채우면 100%가 되고, 비어 있는 목표는 0%로 계산해요.</p>`};
 
 /* ---------- 그리기 ---------- */
 const V={home:()=>({a:homeA,b:homeB,c:homeC}[look()]||homeA)(),goals:goalsView,records:recordsView,rate:rateView};
@@ -272,7 +282,7 @@ const draw=()=>{document.body.dataset.look=look();document.body.classList.toggle
  const nav=[['home','home','홈'],['goals','flag','목표'],['records','line','성장기록'],['rate','dash','달성률']].map(([v,i,t])=>`<button data-act="go" data-v="${v}" ${S.view==v?'aria-current="page"':''}>${ic(i)}${t}</button>`).join('');
  $('#nav').innerHTML=nav;$('#nav').hidden=!S.ready;
  const h=(S.off?`<p class="note" role="alert">${esc(S.off)}</p>`:'')+(S.ready?V[S.view]():'<h1>포트폴리오</h1><p class="sub">기록을 불러오는 중이에요.</p>');
- if(h!==drawn){const a=document.activeElement?.closest?.('#app [data-act]'),sel=a&&Object.entries(a.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join('');$("#app").innerHTML=drawn=h;if(sel)$('#app '+sel)?.focus({preventScroll:true})}};
+ if(h!==drawn){const a=document.activeElement?.closest?.('#app [data-act]'),sel=a&&Object.entries(a.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join('');const n=$('#td-new'),v=n?.value,on=n&&document.activeElement==n,at=n?.selectionStart;$("#app").innerHTML=drawn=h;const m=$('#td-new');if(m&&v){m.value=v}if(m&&on){m.focus({preventScroll:true});m.setSelectionRange(at,at)}if(sel)$('#app '+sel)?.focus({preventScroll:true})}};
 const go=v=>{S.view=V[v]?v:'home';if(!embedded&&location.hash.slice(1)!=S.view)history.replaceState(null,'','#'+S.view);draw();scrollTo(0,0)};
 addEventListener('hashchange',()=>{if(embedded)return;const v=location.hash.slice(1);if(V[v]&&v!=S.view)go(v)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
@@ -331,10 +341,17 @@ const uploadAll=async()=>{let n=0;const its=sheet.items;for(const it of its){n++
  return its.every(it=>it.id)};
 const filesOf=its=>its.map(({id,name,type,size})=>({id,name,type,size}));
 
+const openTodo=id=>{const t=S.todos.find(x=>x.id==id);if(!t||!can())return;
+ open(`<form class="sheet" data-form="todo">${head('할일')}<label>할일<textarea id="f-title" maxlength="200" required style="min-height:64px">${esc(t.t)}</textarea></label>${upBox}<p class="err" id="f-err" role="alert"></p><button class="btn main" id="f-save">저장</button><button type="button" class="btn warn" data-act="deltodo">이 할일 지우기</button></form>`,{kind:'todo',t,items:(t.files||[]).map(f=>({...f})),gone:[],args:[id]});ups()};
+
 /* ---------- 저장 ---------- */
+const putTodo=({id,...x})=>docOf('todos/'+id).set(x);
 const err=m=>{const e=$('#f-err');if(e){e.textContent=m;e.scrollIntoView({block:'nearest'})}};
 const val=i=>$('#f-'+i)?.value.trim()??'';
 const saves={
+ async todo(){const{t,items,gone}=sheet;if(!val('title'))throw fail('할일을 적어 주세요.');if(items.some(x=>!x.id)){if(!assets)throw fail('지금은 파일을 올릴 수 없어요. 파일을 빼면 글만 저장할 수 있어요.');if(!await uploadAll())throw fail('올리지 못한 파일이 있어요. 빼거나 다시 눌러 주세요.')}
+  /* 올리는 사이에 체크했을 수 있어 지금 값을 바탕으로 쓴다 */
+  await putTodo({...(S.todos.find(x=>x.id==t.id)||t),t:val('title'),files:filesOf(items)});gone.forEach(id=>assets?.delete(id).catch(()=>{}))},
  async settings(){const l=sheet.look,name=$('#f-name')?val('name'):S.set?.name||'';await docOf('settings').set({name,look:l});S.set={name,look:l};try{localStorage.pfLook=l}catch{}},
  async goal(){const{p,k,i,uid}=sheet,t=val('title');if(!t)throw fail('목표를 적어 주세요.');await docOf(`goals/${p}_${k}_${i}`).set({p,k,i,uid:uid||crypto.randomUUID(),title:t,cat:val('cat'),target:Math.min(366,Math.max(1,parseInt(val('target'))||1))})},
  async proof(){const{p,k,g,items}=sheet;if(!items.length)throw fail('사진, 동영상, 파일 가운데 하나는 올려야 인증돼요.');if(!assets)throw fail('지금은 파일을 올릴 수 없어요. 클로드에 로그인한 뒤 다시 열어 주세요.');if(!await uploadAll())throw fail('올리지 못한 파일이 있어요. 빼거나 다시 눌러 주세요.');
@@ -342,9 +359,12 @@ const saves={
  async rec(){const{r,items,gone}=sheet;if(!val('title'))throw fail('제목을 적어 주세요.');if(r?.goal&&!items.length)throw fail('목표 인증에는 파일이 하나는 있어야 해요.');if(items.some(x=>!x.id)){if(!assets)throw fail('지금은 파일을 올릴 수 없어요. 파일을 빼면 글만 저장할 수 있어요.');if(!await uploadAll())throw fail('올리지 못한 파일이 있어요. 빼거나 다시 눌러 주세요.')}
   const base=r?(({id,...x})=>x)(r):{at:Date.now()};sheet.ref??=r?docOf('records/'+r.id):listOf('records').doc();await sheet.ref.set({...base,title:val('title'),cat:val('cat'),memo:val('memo'),date:val('date'),files:filesOf(items)});gone.forEach(id=>assets?.delete(id).catch(()=>{}))}};
 dlg.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;const k=e.target.dataset.form,btn=e.target.querySelector('.btn.main'),t=btn.textContent,before=k=='proof'?pct(sheet.g):0,g=sheet.g;
- if(!can())return err('저장소에 연결되지 않아 저장할 수 없어요.');busy=true;err('');btn.disabled=true;btn.textContent=k=='proof'||k=='rec'?'올리는 중이에요':'저장하는 중';ups();
+ if(!can())return err('저장소에 연결되지 않아 저장할 수 없어요.');busy=true;err('');btn.disabled=true;btn.textContent=k=='proof'||k=='rec'||k=='todo'?'올리는 중이에요':'저장하는 중';ups();
  try{await saves[k]();sheet.saved=true;busy=false;const s=sheet;closeSheet();draw();toast(k=='proof'?(pct(g)>=1&&before<1?`목표 달성! ${s.g.title}`:'인증했어요. 성장기록에도 남겼어요.'):'저장했어요.')}
  catch(x){err(x.say||why(x))}finally{busy=false;if(btn.isConnected){btn.disabled=false;btn.textContent=t}ups()}});
+/* 새 할일: 화면을 다시 그려도 이어지도록 #app에서 받는다 */
+$('#app').addEventListener('submit',async e=>{e.preventDefault();if(e.target.id!='td'||!can())return;const n=$('#td-new'),t=n.value.trim();if(!t)return n.focus();n.value='';n.focus();
+ try{await listOf('todos').doc().set({t,done:0,at:Date.now(),files:[]})}catch(x){const m=$('#td-new');if(m&&!m.value)m.value=t;toast(why(x))}});
 const removing=async(b,ask,fn)=>{if(busy)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=ask;return}busy=true;b.disabled=true;try{await fn();sheet.saved=true;busy=false;closeSheet();toast('지웠어요.')}catch(x){b.disabled=false;err(why(x))}finally{busy=false}};
 dlg.addEventListener('change',e=>{if(e.target.type=='file'){addFiles([...e.target.files]);e.target.value=''}});
 dlg.addEventListener('dragover',e=>e.preventDefault());
@@ -353,7 +373,7 @@ dlg.addEventListener('drop',e=>{e.preventDefault();addFiles([...e.dataTransfer.f
 /* ---------- 누르기 ---------- */
 const view=$('#view');
 const A={
- go:d=>go(d.v),open:d=>{S.p=d.p;S.k=null;go('goals')},jump:d=>{S.p=d.p;S.k=d.k;go('goals')},
+ go:d=>go(d.v),open:d=>{S.todo=false;S.p=d.p;S.k=null;go('goals')},jump:d=>{S.todo=false;S.p=d.p;S.k=d.k;go('goals')},
  seg:d=>{S[d.key]=d.p;if(d.key=='p')S.k=null;draw()},move:d=>{const k=shift(S.p,S.k||startOf(S.p),+d.n);S.k=k==startOf(S.p)?null:k;draw()},now:()=>{S.k=null;draw()},
  cat:d=>{S.cat=d.c;S.n=40;draw()},more:()=>{S.n+=40;draw()},
  goal:d=>openGoal(d.p,d.k,+d.i),proof:d=>openProof(d.p,d.k,+d.i),rec:d=>openRec(d.rec),settings:()=>can()?openSettings():toast('지금은 설정을 바꿀 수 없어요.'),close:closeSheet,
@@ -363,7 +383,10 @@ const A={
  delgoal:(d,b)=>removing(b,'정말 지울까요? 한 번 더 누르면 지워요 (인증 기록은 남아요)',()=>docOf(`goals/${sheet.p}_${sheet.k}_${sheet.i}`).delete()),
  delrec:(d,b)=>removing(b,'정말 지울까요? 한 번 더 누르면 사진과 파일도 지워요',async()=>{await docOf('records/'+sheet.r.id).delete();(sheet.r.files||[]).forEach(f=>assets?.delete(f.id).catch(()=>{}))}),
  async copy(d,b){const p=S.p,k=S.k||startOf(p);b.disabled=true;try{for(const g of three(p,d.from))if(g)await docOf(`goals/${p}_${k}_${g.i}`).set({p,k,i:g.i,uid:crypto.randomUUID(),title:g.title,cat:g.cat||'',target:g.target||1});toast('목표를 가져왔어요.')}catch(x){b.disabled=false;toast(why(x))}},
- view:d=>{const f=S.recs.find(r=>r.id==d.rec)?.files.find(f=>f.id==d.f);if(!f)return;const u=url(f.id),k=kind(f.type);
+ todo:()=>{if(S.view=='goals')S.todo=!S.todo;else{S.todo=true;S.view='goals'}go('goals')},tmore:()=>{S.dn+=40;draw()},tedit:d=>openTodo(d.t),
+ async tcheck(d){const t=S.todos.find(x=>x.id==d.t);if(!t||!can())return;const done=t.done?0:Date.now();try{await putTodo({...t,done});if(done)toast(t.files?.length?'끝냈어요. 성장기록에도 남겼어요.':'끝냈어요. 사진이나 파일을 붙이면 성장기록에도 남아요.')}catch(x){toast(why(x))}},
+ deltodo:(d,b)=>removing(b,sheet.t.files?.length?'정말 지울까요? 한 번 더 누르면 사진과 파일도 지워요':'정말 지울까요? 한 번 더 누르면 지워요',async()=>{await docOf('todos/'+sheet.t.id).delete();(sheet.t.files||[]).forEach(f=>assets?.delete(f.id).catch(()=>{}))}),
+ view:d=>{const f=(d.rec.startsWith('todo:')?S.todos.find(t=>'todo:'+t.id==d.rec):S.recs.find(r=>r.id==d.rec))?.files.find(f=>f.id==d.f);if(!f)return;const u=url(f.id),k=kind(f.type);
   view.innerHTML=`<div class="row sp"><span class="grow" style="word-break:break-all">${esc(f.name)}</span><button class="btn ic" data-act="shut" aria-label="닫기">${ic('x')}</button></div>${k=='photo'?`<img src="${u}" alt="${esc(f.name)}">`:k=='video'?`<video src="${u}" controls autoplay playsinline></video>`:`<div class="sheet" style="justify-items:center">${ic('file')}<a class="btn" href="${u}" ${LOCAL?`download="${esc(f.name)}"`:'target="_blank" rel="noopener"'}>파일 열기</a></div>`}`;view.showModal()},
  shut:()=>view.close()};
 view.addEventListener('close',()=>view.innerHTML='');
@@ -372,23 +395,25 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 dlg.addEventListener('close',()=>draw());
 
 /* ---------- 불러오기 ---------- */
-const index=()=>{byGoal=new Map;S.recs.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0));for(const r of S.recs)if(r.goal){const l=byGoal.get(r.goal)||[];l.push(r);byGoal.set(r.goal,l)}};
+const newer=(a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0);
+const index=()=>{byGoal=new Map;S.recs.sort(newer);S.all=[...S.recs,...S.todos.filter(t=>t.done&&t.files?.length).map(t=>({id:'todo:'+t.id,todo:t.id,title:t.t,date:ymd(new Date(t.done)),at:t.done,files:t.files}))].sort(newer);for(const r of S.recs)if(r.goal){const l=byGoal.get(r.goal)||[];l.push(r);byGoal.set(r.goal,l)}};
 const start=async kept=>{Object.assign(S,kept.s||{});const h=location.hash.slice(1);if(!embedded&&V[h])S.view=h;draw();
  if(LOCAL){try{db=localDb()}catch{}assets=await localFiles().catch(()=>null)}
  else{const use=n=>window.claude.use(n).catch(()=>null);use('embed').then(async e=>{const see=v=>{if(v?.in=='library'){embedded=true;draw()}};see(await e?.input?.());e?.onInput?.(see)}).catch(()=>{});
   let user;[db,assets,user]=await Promise.all(['db','assets','user'].map(use));const id=await user?.id?.();if(id)base='data/users/'+id;else db=null}
  if(!db){S.off=LOCAL?'이 브라우저에 저장할 수 없어요. 시크릿 창이라면 일반 창에서 열어 주세요.':'저장소에 연결하지 못했어요. 클로드에 로그인한 뒤 이 페이지를 다시 열어 주세요.';return draw()}
  const got=new Set,late=setTimeout(()=>{S.off='연결이 늦어지고 있어요. 보이는 내용이 최신이 아닐 수 있어요.';draw()},10000);
- const sub=(name,q,fn)=>q.onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)got.add(name);if(got.size==3&&!S.ready){clearTimeout(late);S.off='';S.ready=true;index();draw();
-   if(kept.sheet&&can()){const k=kept.sheet;({settings:openSettings,goal:openGoal,proof:openProof,rec:openRec})[k.kind]?.(...k.args);for(const[i,v]of k.v)if($('#'+i))$('#'+i).value=v}
+ const sub=(name,q,fn)=>q.onSnapshot(s=>{fn(s);if(!s.metadata.fromCache)got.add(name);if(got.size==4&&!S.ready){clearTimeout(late);S.off='';S.ready=true;index();draw();
+   if(kept.sheet&&can()){const k=kept.sheet;({settings:openSettings,goal:openGoal,proof:openProof,rec:openRec,todo:openTodo})[k.kind]?.(...k.args);for(const[i,v]of k.v)if($('#'+i))$('#'+i).value=v}
    else if(!S.set&&can()&&!embedded)openSettings(true)}
   else{index();if(!document.hidden&&!(sheet?.kind=='settings'))draw()}},e=>{clearTimeout(late);S.off=why(e);draw()});
  const valid=x=>x&&/^\d{4}-\d\d-\d\d$/.test(x);
  sub('g',listOf('goals'),s=>S.goals=new Map(s.docs.map(d=>[d.id,d.data()]).filter(([,g])=>P[g.p]&&valid(g.k))));
  sub('r',listOf('records'),s=>S.recs=s.docs.map(d=>({...d.data(),id:d.id})).filter(r=>valid(r.date)));
+ sub('t',listOf('todos'),s=>S.todos=s.docs.map(d=>({...d.data(),id:d.id})).filter(t=>typeof t.t=='string').sort((a,b)=>(a.at||0)-(b.at||0)));
  sub('s',docOf('settings'),s=>{S.set=s.exists?s.data():null;if(S.set&&!'abc'.includes(S.set.look))S.set={...S.set,look:DLOOK};try{if(S.set)localStorage.pfLook=S.set.look}catch{}})};
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({s:{view:S.view,p:S.p,k:S.k,sp:S.sp,cat:S.cat},sheet:sheet&&{kind:sheet.kind,args:sheet.args,v:[...dlg.querySelectorAll('input:not([type=file]),textarea,select')].map(e=>[e.id,e.value])}}));
+hot?.snapshot?.(()=>({s:{view:S.view,todo:S.todo,p:S.p,k:S.k,sp:S.sp,cat:S.cat},sheet:sheet&&{kind:sheet.kind,args:sheet.args,v:[...dlg.querySelectorAll('input:not([type=file]),textarea,select')].map(e=>[e.id,e.value])}}));
 hot?.ready?hot.ready(d=>start(d||{})):start(hot?.data??{});
 }
 </script>
