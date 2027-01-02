@@ -136,7 +136,7 @@ textarea{min-height:88px;resize:vertical}
 </style>
 </head>
 <body>
-<main id="app"><h1>포트폴리오</h1><p class="sub">기록을 불러오는 중이에요.</p></main>
+<main id="app"><p class="sub">기록을 불러오는 중이에요.</p></main>
 <nav id="nav" aria-label="메뉴" hidden></nav>
 <dialog id="dlg" aria-label="입력 창"></dialog>
 <dialog id="view" aria-label="크게 보기"></dialog>
@@ -243,12 +243,12 @@ const homeC=()=>`<header class="row sp" style="align-items:flex-start"><div><div
 
 /* ---------- 목표 ---------- */
 const todoBtn=()=>`<button class="btn" data-act="todo" aria-pressed="${S.todo}">${ic(S.todo?'flag':'check')}${S.todo?'목표로 돌아가기':'할일 모드'}</button>`;
-const todoRow=t=>{const f=thumbs({id:'todo:'+t.id,files:t.files});return `<div class="goal todo ${t.done?'ok':''}"><button class="chk" data-act="tcheck" data-t="${esc(t.id)}" role="checkbox" aria-checked="${!!t.done}" aria-label="${esc(t.t)}" ${can()?'':'disabled'}><span>${t.done?ic('check'):''}</span></button><div class="grow"><button class="tt" data-act="tedit" data-t="${esc(t.id)}"><b>${esc(t.t)}</b>${t.done?`<small>${md(ymd(new Date(t.done)))} 완료</small>`:''}</button>${f}</div><button class="btn ic" data-act="tedit" data-t="${esc(t.id)}" aria-label="${esc(t.t)}에 사진, 동영상, 파일 올리기">${ic('photo')}</button></div>`};
-const todoView=()=>{const a=S.todos.filter(t=>!t.done).reverse(),b=S.todos.filter(t=>t.done).sort((x,y)=>y.done-x.done);
+const todoRow=t=>{const f=thumbs({id:'todo:'+t.id,files:t.files});return `<div class="goal todo ${t.done?'ok':''}"><button class="chk" data-act="tcheck" data-t="${esc(t.id)}" role="checkbox" aria-checked="${!!t.done}" aria-label="${esc(t.t)}" ${can()?'':'disabled'}><span>${t.done?ic('check'):''}</span></button><div class="grow"><button class="tt" data-act="tedit" data-t="${esc(t.id)}"><b>${esc(t.t)}</b>${t.done?`<small>${md(ymd(new Date(t.done)))} 완료</small>`:''}</button>${f}${t.done&&can()?`<div class="row wrap" style="gap:8px">${[['photo','사진'],['video','동영상'],['file','파일']].map(([k,n])=>`<button class="btn" data-act="tadd" data-t="${esc(t.id)}" data-k="${k}" aria-label="${esc(t.t)}에 ${n} 올리기">${ic(k)}${n}</button>`).join('')}</div>`:''}</div></div>`};
+const todoView=()=>{const now=startOf('d'),old=t=>t.done&&ymd(new Date(t.done))<now,a=S.todos.filter(t=>!old(t)).reverse(),b=S.todos.filter(old).sort((x,y)=>y.done-x.done);
  return `<header class="row sp wrap"><h1>할일</h1><div class="row" style="gap:8px">${todoBtn()}${settingsBtn}</div></header>
  <form id="td" class="row" style="gap:8px"><input id="td-new" class="grow" maxlength="200" placeholder="할일을 적고 추가를 누르세요" aria-label="새 할일" autocomplete="off" enterkeyhint="done"><button class="btn main" ${can()?'':'disabled'}>${ic('plus')}추가</button></form>
- <section class="card"><div class="row sp"><h2>남은 할일</h2><span>${a.length}개</span></div><div>${a.map(todoRow).join('')||`<p class="sub">${b.length?'할일을 모두 끝냈어요!':'할일은 몇 개든 적을 수 있어요. 사진, 동영상, 파일도 붙일 수 있어요.'}</p>`}</div></section>
- ${b.length?`<section class="card"><div class="row sp"><h2>끝낸 할일</h2><span>${b.length}개</span></div><div>${b.slice(0,S.dn).map(todoRow).join('')}</div>${b.length>S.dn?`<button class="btn" data-act="tmore">더 보기 (${b.length-S.dn}개 남음)</button>`:''}</section>`:''}`};
+ <section class="card"><div class="row sp"><h2>할일</h2><span>남은 것 ${left()}개</span></div><div>${a.map(todoRow).join('')||`<p class="sub">${b.length?'할일을 모두 끝냈어요!':'할일은 몇 개든 적을 수 있어요. 체크하면 바로 아래에 사진, 동영상, 파일을 올릴 수 있어요.'}</p>`}</div></section>
+ ${b.length?`<section class="card"><div class="row sp"><h2>지난날 끝낸 할일</h2><span>${b.length}개</span></div><div>${b.slice(0,S.dn).map(todoRow).join('')}</div>${b.length>S.dn?`<button class="btn" data-act="tmore">더 보기 (${b.length-S.dn}개 남음)</button>`:''}</section>`:''}`};
 const goalsView=()=>{if(S.todo)return todoView();const p=S.p,cur=startOf(p),k=S.k||cur,fut=k>cur;let last=null;if(!has(p,k)){const ks=[...S.goals.values()].filter(g=>g.p==p&&g.k<k).map(g=>g.k).sort();last=ks.at(-1)}
  return `<header class="row sp wrap"><h1>목표</h1><div class="row" style="gap:8px">${todoBtn()}${settingsBtn}</div></header>${seg('p',p)}
  <div class="row sp"><button class="btn ic" data-act="move" data-n="-1" aria-label="이전">${ic('left')}</button><div style="text-align:center"><h2>${label(p,k)}</h2>${k==cur?`<small>${nowName[p]}</small>`:`<button class="link" data-act="now">${nowName[p]}로 돌아가기</button>`}</div><button class="btn ic" data-act="move" data-n="1" aria-label="다음">${ic('right')}</button></div>
@@ -281,7 +281,7 @@ let drawn='';
 const draw=()=>{document.body.dataset.look=look();document.body.classList.toggle('in-lib',embedded);
  const nav=[['home','home','홈'],['goals','flag','목표'],['records','line','성장기록'],['rate','dash','달성률']].map(([v,i,t])=>`<button data-act="go" data-v="${v}" ${S.view==v?'aria-current="page"':''}>${ic(i)}${t}</button>`).join('');
  $('#nav').innerHTML=nav;$('#nav').hidden=!S.ready;
- const h=(S.off?`<p class="note" role="alert">${esc(S.off)}</p>`:'')+(S.ready?V[S.view]():'<h1>포트폴리오</h1><p class="sub">기록을 불러오는 중이에요.</p>');
+ const h=(S.off?`<p class="note" role="alert">${esc(S.off)}</p>`:'')+(S.ready?V[S.view]():(embedded?'':'<h1>포트폴리오</h1>')+'<p class="sub">기록을 불러오는 중이에요.</p>');
  if(h!==drawn){const a=document.activeElement?.closest?.('#app [data-act]'),sel=a&&Object.entries(a.dataset).map(([k,v])=>`[data-${k}="${CSS.escape(v)}"]`).join('');const n=$('#td-new'),v=n?.value,on=n&&document.activeElement==n,at=n?.selectionStart;$("#app").innerHTML=drawn=h;const m=$('#td-new');if(m&&v){m.value=v}if(m&&on){m.focus({preventScroll:true});m.setSelectionRange(at,at)}if(sel)$('#app '+sel)?.focus({preventScroll:true})}};
 const go=v=>{S.view=V[v]?v:'home';if(!embedded&&location.hash.slice(1)!=S.view)history.replaceState(null,'','#'+S.view);draw();scrollTo(0,0)};
 addEventListener('hashchange',()=>{if(embedded)return;const v=location.hash.slice(1);if(V[v]&&v!=S.view)go(v)});
@@ -384,7 +384,9 @@ const A={
  delrec:(d,b)=>removing(b,'정말 지울까요? 한 번 더 누르면 사진과 파일도 지워요',async()=>{await docOf('records/'+sheet.r.id).delete();(sheet.r.files||[]).forEach(f=>assets?.delete(f.id).catch(()=>{}))}),
  async copy(d,b){const p=S.p,k=S.k||startOf(p);b.disabled=true;try{for(const g of three(p,d.from))if(g)await docOf(`goals/${p}_${k}_${g.i}`).set({p,k,i:g.i,uid:crypto.randomUUID(),title:g.title,cat:g.cat||'',target:g.target||1});toast('목표를 가져왔어요.')}catch(x){b.disabled=false;toast(why(x))}},
  todo:()=>{if(S.view=='goals')S.todo=!S.todo;else{S.todo=true;S.view='goals'}go('goals')},tmore:()=>{S.dn+=40;draw()},tedit:d=>openTodo(d.t),
- async tcheck(d){const t=S.todos.find(x=>x.id==d.t);if(!t||!can())return;const done=t.done?0:Date.now();try{await putTodo({...t,done});if(done)toast(t.files?.length?'끝냈어요. 성장기록에도 남겼어요.':'끝냈어요. 사진이나 파일을 붙이면 성장기록에도 남아요.')}catch(x){toast(why(x))}},
+ /* 고르면 바로 올린다. 올리는 모습과 오류는 할일 창이 보여 준다 */
+ tadd:d=>{const n=document.createElement('input');n.type='file';n.multiple=true;n.hidden=true;n.accept=d.k=='file'?(LOCAL?'':'.pdf,.txt,.md,.csv,.json,application/pdf,text/plain'):d.k=='photo'?'image/*':'video/*';document.body.append(n);n.onchange=()=>{const fs=[...n.files];n.remove();if(!fs.length)return;openTodo(d.t);if(!sheet)return;addFiles(fs);if(!sheet.items.some(x=>x.err))dlg.querySelector('form').requestSubmit()};n.oncancel=()=>n.remove();n.click()},
+ async tcheck(d){const t=S.todos.find(x=>x.id==d.t);if(!t||!can())return;const done=t.done?0:Date.now();try{await putTodo({...t,done});if(done)toast(t.files?.length?'끝냈어요. 성장기록에도 남겼어요.':'끝냈어요. 아래에 사진, 동영상, 파일을 올려 보세요.')}catch(x){toast(why(x))}},
  deltodo:(d,b)=>removing(b,sheet.t.files?.length?'정말 지울까요? 한 번 더 누르면 사진과 파일도 지워요':'정말 지울까요? 한 번 더 누르면 지워요',async()=>{await docOf('todos/'+sheet.t.id).delete();(sheet.t.files||[]).forEach(f=>assets?.delete(f.id).catch(()=>{}))}),
  view:d=>{const f=(d.rec.startsWith('todo:')?S.todos.find(t=>'todo:'+t.id==d.rec):S.recs.find(r=>r.id==d.rec))?.files.find(f=>f.id==d.f);if(!f)return;const u=url(f.id),k=kind(f.type);
   view.innerHTML=`<div class="row sp"><span class="grow" style="word-break:break-all">${esc(f.name)}</span><button class="btn ic" data-act="shut" aria-label="닫기">${ic('x')}</button></div>${k=='photo'?`<img src="${u}" alt="${esc(f.name)}">`:k=='video'?`<video src="${u}" controls autoplay playsinline></video>`:`<div class="sheet" style="justify-items:center">${ic('file')}<a class="btn" href="${u}" ${LOCAL?`download="${esc(f.name)}"`:'target="_blank" rel="noopener"'}>파일 열기</a></div>`}`;view.showModal()},

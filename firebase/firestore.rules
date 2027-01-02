@@ -1,0 +1,18 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /shelves/{id} {
+      allow read: if true;
+      allow create: if mine(request.resource.data) && good(request.resource.data);
+      allow update: if mine(resource.data) && mine(request.resource.data) && good(request.resource.data);
+      allow delete: if mine(resource.data);
+      function mine(d) { return request.auth != null && d.by == request.auth.uid; }
+      function good(d) {
+        return id.matches('s[a-z0-9]{6,40}')
+          && d.keys().hasOnly(['raw', 'u', 'by'])
+          && d.raw is string && d.raw.size() < 700000
+          && d.u is int && d.u < request.time.toMillis() + 86400000;
+      }
+    }
+  }
+}
